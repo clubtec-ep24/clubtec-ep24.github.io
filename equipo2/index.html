@@ -1,363 +1,1792 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Capi, el pato capitán</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow: hidden; background: #0b4f6c; font-family: "Trebuchet MS", Verdana, sans-serif; }
-  body { display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
-  #app { position: relative; width: 100%; max-width: 520px; height: 100vh; height: 100dvh; overflow: hidden; background: #4fc3e8; }
-  .pantalla { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; overflow-y: auto; padding: 20px; gap: 12px;
-              background: linear-gradient(#bdeeff 0%, #7fd6f2 45%, #2ea3d1 100%); color: #083d56; text-align: center; }
-  .pantalla.activa { display: flex; }
-  .pantalla > :first-child { margin-top: auto; }
-  .pantalla > :last-child { margin-bottom: auto; }
-  .pantalla > * { flex-shrink: 0; }
-  h1 { font-size: 2rem; }
-  h2 { font-size: 1.7rem; }
-  button { width: 100%; max-width: 340px; min-height: 58px; border: 0; border-radius: 18px; font: bold 1.25rem "Trebuchet MS", Verdana, sans-serif;
-           background: #fff; color: #083d56; box-shadow: 0 5px 0 #0b6a91; cursor: pointer; touch-action: manipulation; padding: 8px 12px; }
-  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b6a91; }
-  button.principal, button.elegido { background: #ffd23f; box-shadow: 0 5px 0 #b8860b; }
-  .caja { width: 100%; max-width: 340px; background: rgba(255,255,255,.92); border-radius: 18px; padding: 16px; font-size: 1.1rem; line-height: 1.5; }
-  .fila { display: flex; gap: 8px; width: 100%; max-width: 340px; }
-  .fila button { font-size: 1.05rem; }
-  #logo { width: 170px; height: 140px; }
-  #juego { position: absolute; inset: 0; display: none; }
-  #juego.activa { display: block; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  #barra { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 10px; }
-  #barra button { width: auto; min-width: 100px; min-height: 52px; font-size: 1.05rem; }
-  #marcador { flex: 1; background: rgba(255,255,255,.92); border-radius: 14px; padding: 8px; text-align: center; font-weight: bold; color: #083d56; }
-</style>
-</head>
-<body>
-<div id="app">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mike y el Chancho de 500 Kilos — Escuela N°24 Chasicó</title>
+  <style>
+    :root {
+      --sky-top: #38bdf8;
+      --sky-bot: #bae6fd;
+      --grass-1: #4ade80;
+      --grass-2: #22c55e;
+      --earth: #92400e;
+      --wood: #b45309;
+      --gold: #facc15;
+      --gold-dark: #ca8a04;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --cream: #fffbeb;
+      --ink: #1e293b;
+      --panel-bg: rgba(255, 251, 235, 0.96);
+    }
 
-  <section class="pantalla activa" id="menu">
-    <svg id="logo" viewBox="0 0 170 140" role="img" aria-label="Pato blanco con gorra de capitán">
-      <ellipse cx="85" cy="118" rx="78" ry="16" fill="#1d8dbd"/>
-      <ellipse cx="78" cy="96" rx="52" ry="30" fill="#fff"/>
-      <path d="M30 88 L12 68 L48 78 Z" fill="#fff"/>
-      <ellipse cx="70" cy="95" rx="27" ry="16" fill="#e6eef2"/>
-      <circle cx="112" cy="58" r="27" fill="#fff"/>
-      <path d="M133 58 Q164 60 154 70 Q142 76 130 70 Z" fill="#ff9f1c"/>
-      <circle cx="120" cy="53" r="4.5" fill="#222"/>
-      <path d="M90 38 Q108 8 134 36 Z" fill="#fff" stroke="#123a63" stroke-width="3"/>
-      <rect x="88" y="34" width="50" height="9" rx="4" fill="#123a63"/>
-      <circle cx="113" cy="27" r="4" fill="#ffd23f"/>
-      <path d="M15 117 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#bdeeff" stroke-width="4"/>
-    </svg>
-    <h1>Capi, el pato capitán</h1>
-    <button class="principal" data-accion="jugar">▶️ Jugar</button>
-    <button data-ir="ayuda">❓ Cómo se juega</button>
-    <button data-ir="config">⚙️ Configuración</button>
-    <button data-ir="reiniciar">🔄 Empezar de nuevo</button>
-    <button data-ir="creditos">⭐ Créditos</button>
-    <p id="record"></p>
-  </section>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-  <section class="pantalla" id="ayuda">
-    <h2>❓ Cómo se juega</h2>
-    <div class="caja">
-      <p>Capitán, a quien le decimos <b>Capi</b>, es un pato blanco que vive en el agua.</p>
-      <p>👆 Tocá o arrastrá el dedo (o el mouse) para que nade.</p>
-      <p>🌽 🌿 🐛 Comé la comida: <b>+1 punto</b>.</p>
-      <p>🥫 🛞 🥾 Esquivá la basura: <b>perdés 1 vida</b>.</p>
-      <p>🏆 Juntá <b>25 puntos</b> para ganar.</p>
-    </div>
-    <button class="principal" data-accion="jugar">▶️ Jugar</button>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      touch-action: none;
+    }
 
-  <section class="pantalla" id="config">
-    <h2>⚙️ Configuración</h2>
-    <p><b>Sonido</b></p>
-    <button id="btnSonido"></button>
-    <p><b>Dificultad</b></p>
-    <div class="fila">
-      <button data-dif="facil">Fácil</button>
-      <button data-dif="normal">Normal</button>
-      <button data-dif="dificil">Difícil</button>
-    </div>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 38%, var(--grass-1) 38%, var(--grass-2) 100%);
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
 
-  <section class="pantalla" id="reiniciar">
-    <h2>🔄 Empezar de nuevo</h2>
-    <div class="caja">Se borra el récord y arranca una partida nueva. ¿Seguimos?</div>
-    <button class="principal" data-accion="borrar">Sí, empezar de nuevo</button>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    /* Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+      overflow-y: auto;
+    }
 
-  <section class="pantalla" id="creditos">
-    <h2>⭐ Créditos</h2>
-    <div class="caja">
-      <p><b>Escuela Primaria N.º 24 D4 Chasicó</b></p>
-      <p>Club de Tecnología</p>
-      <p>Prof. Cristian Elizalde</p>
-      <br>
-      <p>Creado por<br><b>Leire, Beja y Nay</b> 🦆</p>
-    </div>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    .screen.active {
+      display: flex;
+    }
 
-  <section class="pantalla" id="pausa">
-    <h2>⏸️ Pausa</h2>
-    <button class="principal" data-accion="seguir">▶️ Seguir</button>
-    <button data-accion="jugar">🔄 Empezar de nuevo</button>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    #gameScreen {
+      padding: 0;
+      justify-content: space-between;
+      z-index: 10;
+      overflow: hidden;
+    }
 
-  <section class="pantalla" id="final">
-    <h2 id="finTitulo"></h2>
-    <div class="caja" id="finTexto"></div>
-    <button class="principal" data-accion="jugar">🔄 Jugar otra vez</button>
-    <button data-ir="menu">🏠 Volver al menú</button>
-  </section>
+    /* Cards & Panels */
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-bg);
+      border: 4px solid var(--earth);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 0 rgba(146, 64, 14, 0.35), 0 18px 30px rgba(0,0,0,0.3);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 94dvh;
+      overflow-y: auto;
+    }
 
-  <div id="juego">
-    <canvas id="lienzo"></canvas>
-    <div id="barra">
-      <button data-accion="menu">🏠 Menú</button>
-      <div id="marcador"></div>
-      <button data-accion="pausa">⏸️ Pausa</button>
-    </div>
-  </div>
-</div>
+    .title-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #713f12;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--gold-dark);
+      margin: 0 auto;
+      text-transform: uppercase;
+    }
 
-<script>
-const $ = id => document.getElementById(id);
-const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
-const META = 25, ANCHO = 400;
-const NIVELES = {
-  facil:   { velocidad: .18, cada: 1.1, basura: .25, vidas: 5 },
-  normal:  { velocidad: .26, cada: .85, basura: .35, vidas: 3 },
-  dificil: { velocidad: .36, cada: .6,  basura: .48, vidas: 3 }
-};
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 6vw, 2.1rem);
+      line-height: 1.1;
+      color: #7c2d12;
+      text-shadow: 0 2px 0 #fde68a;
+      font-weight: 900;
+    }
 
-function leer(clave, defecto) {
-  try { return localStorage.getItem(clave) ?? defecto; } catch (e) { return defecto; }
-}
-function guardar(clave, valor) {
-  try { localStorage.setItem(clave, valor); } catch (e) {}
-}
+    h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: #7c2d12;
+      font-weight: 900;
+    }
 
-let sonido = leer("capi_sonido", "si") === "si";
-let dificultad = leer("capi_dif", "normal");
-if (!NIVELES[dificultad]) dificultad = "normal";
-let record = Number(leer("capi_record", 0)) || 0;
+    p {
+      margin: 0;
+      line-height: 1.4;
+      font-size: 0.98rem;
+    }
 
-/* ---------- Sonidos con Web Audio ---------- */
-let audio = null;
-function activarAudio() {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  if (!audio) audio = new AC();
-  if (audio.state === "suspended") audio.resume();
-}
-function nota(desde, hasta, duracion, tipo = "sine", espera = 0) {
-  if (!sonido || !audio) return;
-  const t = audio.currentTime + espera;
-  const osc = audio.createOscillator(), vol = audio.createGain();
-  osc.type = tipo;
-  osc.frequency.setValueAtTime(desde, t);
-  osc.frequency.exponentialRampToValueAtTime(hasta, t + duracion);
-  vol.gain.setValueAtTime(.18, t);
-  vol.gain.exponentialRampToValueAtTime(.001, t + duracion);
-  osc.connect(vol); vol.connect(audio.destination);
-  osc.start(t); osc.stop(t + duracion);
-}
-const sonidos = {
-  boton:  () => nota(500, 700, .08),
-  cuac:   () => nota(520, 240, .16, "sawtooth"),
-  comer:  () => { nota(600, 900, .09); nota(900, 1300, .1, "sine", .08); },
-  golpe:  () => nota(220, 60, .3, "square"),
-  ganar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f, .22, "triangle", i * .15)),
-  perder: () => [392, 330, 262].forEach((f, i) => nota(f, f * .9, .3, "triangle", i * .22))
-};
+    /* Big Touch Buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 18px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border: 3px solid rgba(0,0,0,0.2);
+      border-radius: 18px;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
 
-/* ---------- Pantallas ---------- */
-let jugando = false;
-function mostrar(id) {
-  jugando = false;
-  document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
-  $("juego").classList.remove("activa");
-  $(id).scrollTop = 0;
-  actualizarTextos();
-}
-function verJuego() {
-  document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
-  $("juego").classList.add("activa");
-  ajustar();
-  jugando = true;
-}
-function actualizarTextos() {
-  $("btnSonido").textContent = sonido ? "🔊 Sonido: SÍ" : "🔇 Sonido: NO";
-  document.querySelectorAll("[data-dif]").forEach(b => b.classList.toggle("elegido", b.dataset.dif === dificultad));
-  $("record").innerHTML = "<b>🏅 Récord: " + record + "</b>";
-}
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    }
 
-/* ---------- Juego ---------- */
-let alto = 700, pato, cosas, puntos, vidas, reloj, invencible, tiempo = 0;
+    .btn-play { background: linear-gradient(180deg, #22c55e, #16a34a); border-color: #14532d; font-size: 1.3rem; min-height: 64px; }
+    .btn-blue { background: linear-gradient(180deg, #3b82f6, #2563eb); border-color: #1e3a8a; }
+    .btn-amber { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #78350f; }
+    .btn-purple { background: linear-gradient(180deg, #a855f7, #7e22ce); border-color: #4c1d95; }
+    .btn-red { background: linear-gradient(180deg, #ef4444, #dc2626); border-color: #7f1d1d; }
+    .btn-slate { background: linear-gradient(180deg, #64748b, #475569); border-color: #1e293b; }
 
-function ajustar() {
-  const r = lienzo.getBoundingClientRect();
-  if (!r.width || !r.height) return;
-  const dpr = window.devicePixelRatio || 1;
-  lienzo.width = r.width * dpr;
-  lienzo.height = r.height * dpr;
-  const escala = lienzo.width / ANCHO;
-  ctx.setTransform(escala, 0, 0, escala, 0, 0);
-  const nuevoAlto = lienzo.height / escala;
-  if (pato) {
-    pato.y *= nuevoAlto / alto; pato.dy *= nuevoAlto / alto;
-    cosas.forEach(c => c.y *= nuevoAlto / alto);
-  }
-  alto = nuevoAlto;
-  if (pato) dibujar();
-}
-function nuevaPartida() {
-  pato = null;
-  verJuego();
-  pato = { x: ANCHO / 2, y: alto * .75, dx: ANCHO / 2, dy: alto * .75, mira: 1 };
-  cosas = []; puntos = 0; vidas = NIVELES[dificultad].vidas; reloj = .5; invencible = 0;
-  marcador();
-  sonidos.cuac();
-}
-function marcador() {
-  $("marcador").innerHTML = "⭐ " + puntos + "/" + META + "<br>❤️ " + vidas;
-}
-function crearCosa() {
-  const mala = Math.random() < NIVELES[dificultad].basura;
-  const lista = mala ? ["🥫", "🛞", "🥾"] : ["🌽", "🌿", "🐛"];
-  cosas.push({ x: 30 + Math.random() * (ANCHO - 60), y: -30, mala, icono: lista[Math.floor(Math.random() * 3)] });
-}
-function terminar(gano) {
-  if (puntos > record) { record = puntos; guardar("capi_record", record); }
-  $("finTitulo").textContent = gano ? "🏆 ¡Ganaste!" : "💦 ¡Fin del juego!";
-  $("finTexto").textContent = (gano ? "¡Capi está feliz y con la panza llena! " : "Capi necesita otra oportunidad. ") + "Puntos: " + puntos;
-  mostrar("final");
-  gano ? sonidos.ganar() : sonidos.perder();
-}
-function actualizar(dt) {
-  const n = NIVELES[dificultad];
-  const vx = pato.dx - pato.x, vy = pato.dy - pato.y, dist = Math.hypot(vx, vy);
-  if (dist > 1) {
-    const paso = Math.min(dist, 330 * dt);
-    pato.x += vx / dist * paso;
-    pato.y += vy / dist * paso;
-    if (Math.abs(vx) > 4) pato.mira = Math.sign(vx);
-  }
-  reloj -= dt;
-  if (reloj <= 0) { crearCosa(); reloj = n.cada; }
-  invencible = Math.max(0, invencible - dt);
+    /* Mascot / Hero SVG box */
+    .hero-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #bae6fd 0%, #dcfce7 65%, #86efac 100%);
+      border: 3px solid #854d0e;
+      border-radius: 18px;
+      padding: 10px;
+      min-height: 98px;
+    }
 
-  for (let i = cosas.length - 1; i >= 0; i--) {
-    const c = cosas[i];
-    c.y += alto * n.velocidad * dt;
-    if (c.y > alto + 40) { cosas.splice(i, 1); continue; }
-    if (Math.hypot(c.x - pato.x, c.y - pato.y) < 46) {
-      if (!c.mala) {
-        cosas.splice(i, 1); puntos++; sonidos.comer(); marcador();
-        if (puntos >= META) return terminar(true);
-      } else if (!invencible) {
-        cosas.splice(i, 1); vidas--; invencible = 1.2; sonidos.golpe(); marcador();
-        if (vidas <= 0) return terminar(false);
+    /* How-to steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .step-icon {
+      font-size: 1.55rem;
+      flex-shrink: 0;
+      width: 36px;
+      text-align: center;
+    }
+
+    /* Settings */
+    .setting-group {
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #78350f;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-row.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid #92400e;
+      background: #fff;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .seg-btn.selected {
+      background: #22c55e;
+      color: #fff;
+      border-color: #14532d;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Credits */
+    .credit-box {
+      background: linear-gradient(180deg, #fef9c3, #fde68a);
+      border: 3px solid #ca8a04;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .credit-role {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #92400e;
+      letter-spacing: 0.05em;
+    }
+
+    .credit-name {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #451a03;
+    }
+
+    /* HUD */
+    #hud {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.92);
+      color: #fff;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 3px solid #92400e;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .hud-menu-btn {
+      background: #f59e0b;
+      color: #451a03;
+      border: 2px solid #fde68a;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 38px;
+    }
+
+    .boss-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .boss-bar-bg {
+      flex: 1;
+      height: 14px;
+      background: #334155;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      overflow: hidden;
+    }
+
+    .boss-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.15s ease;
+    }
+
+    /* Canvas Wrapper */
+    #canvasWrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Banner */
+    #gameToast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.86);
+      color: #fde047;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      border: 2px solid #facc15;
+      z-index: 6;
+    }
+
+    #gameToast.show {
+      opacity: 1;
+    }
+
+    /* Bottom Touch Controls */
+    #controls {
+      width: 100%;
+      height: 148px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border-top: 4px solid #92400e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    #joystickZone {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 70%);
+      border: 3px solid rgba(250, 204, 21, 0.65);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joystickKnob {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde047, #ca8a04);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+    }
+
+    .ctrl-center-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 96px;
+    }
+
+    #weaponStatusBadge {
+      padding: 5px 8px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: #334155;
+      color: #fde047;
+      border: 2px solid #475569;
+    }
+
+    #actionBtn {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.4);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    #actionBtn.unarmed {
+      background: linear-gradient(180deg, #64748b, #475569);
+      border-color: #94a3b8;
+      opacity: 0.82;
+    }
+
+    #actionBtn.armed {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border-color: #fef08a;
+      animation: pulseBtn 1s infinite alternate;
+    }
+
+    #actionBtn:active {
+      transform: scale(0.94) translateY(3px);
+    }
+
+    @keyframes pulseBtn {
+      from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 6px 0 rgba(0,0,0,0.4); }
+      to { box-shadow: 0 0 18px 4px rgba(250, 204, 21, 0.8), 0 6px 0 rgba(0,0,0,0.4); }
+    }
+
+    /* Modal overlays inside game */
+    .overlay-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+    }
+
+    .overlay-modal.active {
+      display: flex;
+    }
+
+    .stars-row {
+      font-size: 2.2rem;
+      letter-spacing: 6px;
+    }
+
+    @media (min-height: 760px) {
+      #controls {
+        height: 160px;
       }
     }
-  }
-}
-function ovalo(x, y, rx, ry, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-}
-function triangulo(a, b, c, d, e, f, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.fill();
-}
-function dibujarPato() {
-  ctx.save();
-  ctx.translate(pato.x, pato.y + Math.sin(tiempo * 4) * 2);
-  ctx.scale(pato.mira, 1);
-  if (invencible && Math.floor(tiempo * 10) % 2) ctx.globalAlpha = .35;
-  ovalo(0, 22, 44, 11, "rgba(0,60,90,.25)");
-  triangulo(-28, 0, -46, -17, -14, -7, "#fff");
-  ovalo(-3, 7, 34, 20, "#fff");
-  ovalo(-8, 7, 18, 11, "#e1ebf0");
-  ovalo(17, -18, 18, 18, "#fff");
-  triangulo(31, -20, 53, -13, 31, -8, "#ff9f1c");
-  ovalo(23, -21, 3, 3, "#222");
-  ovalo(14, -37, 14, 8, "#fff");
-  ctx.fillStyle = "#123a63"; ctx.fillRect(0, -36, 30, 6);
-  ovalo(15, -40, 3, 3, "#ffd23f");
-  ctx.restore();
-}
-function dibujar() {
-  const agua = ctx.createLinearGradient(0, 0, 0, alto);
-  agua.addColorStop(0, "#7fd6f2"); agua.addColorStop(1, "#16789f");
-  ctx.fillStyle = agua; ctx.fillRect(0, 0, ANCHO, alto);
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- MENÚ PRINCIPAL -->
+    <section id="menuScreen" class="screen active">
+      <div class="card">
+        <span class="title-badge">🌾 Club de Tecnología · Chasicó 🌾</span>
+        <h1>Mike y el Chancho de 500 Kilos</h1>
+        <div class="hero-art" aria-hidden="true">
+          <svg width="86" height="72" viewBox="0 0 90 75">
+            <!-- Caballo + Mike -->
+            <ellipse cx="45" cy="64" rx="28" ry="6" fill="rgba(0,0,0,0.18)"/>
+            <rect x="24" y="42" width="7" height="20" rx="3" fill="#78350f"/>
+            <rect x="52" y="42" width="7" height="20" rx="3" fill="#78350f"/>
+            <ellipse cx="42" cy="39" rx="22" ry="12" fill="#92400e"/>
+            <circle cx="62" cy="27" r="9" fill="#92400e"/>
+            <polygon points="65,18 71,24 61,24" fill="#78350f"/>
+            <!-- Mike -->
+            <rect x="36" y="18" width="14" height="17" rx="5" fill="#2563eb"/>
+            <circle cx="43" cy="13" r="7" fill="#fed7aa"/>
+            <ellipse cx="43" cy="8" rx="12" ry="3" fill="#b45309"/>
+            <rect x="37" y="2" width="12" height="6" rx="2" fill="#92400e"/>
+          </svg>
+          <span style="font-size:1.7rem;font-weight:900;color:#b91c1c;">VS</span>
+          <svg width="92" height="72" viewBox="0 0 96 75">
+            <!-- Chancho 500 kg -->
+            <ellipse cx="48" cy="64" rx="34" ry="7" fill="rgba(0,0,0,0.2)"/>
+            <rect x="24" y="46" width="9" height="16" rx="3" fill="#db2777"/>
+            <rect x="58" y="46" width="9" height="16" rx="3" fill="#db2777"/>
+            <ellipse cx="47" cy="37" rx="30" ry="21" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>
+            <ellipse cx="22" cy="40" rx="10" ry="8" fill="#fbcfe8" stroke="#9d174d" stroke-width="2"/>
+            <circle cx="19" cy="39" r="2" fill="#831843"/>
+            <circle cx="25" cy="39" r="2" fill="#831843"/>
+            <polygon points="15,44 9,38 18,41" fill="#fff"/>
+            <circle cx="29" cy="29" r="3" fill="#1e293b"/>
+            <line x1="25" y1="24" x2="34" y2="27" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p style="font-weight:700;color:#78350f;">¡Subite al caballo, agarrá el arma del piso y frená al chancho gigante en 3 niveles!</p>
+        <button id="btnPlay" class="btn btn-play">🎮 ¡JUGAR!</button>
+        <button id="btnHowTo" class="btn btn-blue">📖 CÓMO SE JUEGA</button>
+        <button id="btnSettings" class="btn btn-amber">⚙️ CONFIGURACIÓN</button>
+        <button id="btnCredits" class="btn btn-purple">🏆 CRÉDITOS</button>
+      </div>
+    </section>
 
-  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3;
-  for (let i = 0; i < 12; i++) {
-    const x = (i * 137) % ANCHO, y = (i * 83 + tiempo * 40) % (alto + 20) - 10;
-    ctx.beginPath(); ctx.arc(x, y, 16, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
-  }
-  ctx.font = "36px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  cosas.forEach(c => {
-    ovalo(c.x, c.y, 25, 25, c.mala ? "rgba(190,40,40,.55)" : "rgba(255,255,255,.65)");
-    ctx.fillStyle = "#000"; ctx.fillText(c.icono, c.x, c.y + 2);
-  });
-  dibujarPato();
-}
+    <!-- CÓMO SE JUEGA -->
+    <section id="howToScreen" class="screen">
+      <div class="card">
+        <h2>📖 Cómo se Juega</h2>
+        <div class="steps">
+          <div class="step-item">
+            <span class="step-icon">🕹️</span>
+            <span>Mové a <strong>Mike a caballo</strong> usando el joystick de abajo (o las flechas / WASD en PC).</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon">🔫</span>
+            <span><strong>¡El arma está en el piso!</strong> Al empezar no tenés arma. Buscala en el campo y pasale por encima para agarrarla.</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon">💥</span>
+            <span>Cuando tengas el arma, tocá el botón rojo grande <strong>ATACAR</strong> (o Barra Espaciadora) para disparar al chancho de 500 kg.</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon">🐗</span>
+            <span>¡Esquivá sus embestidas! Si te choca perdés una vida y se te cae el arma al piso.</span>
+          </div>
+          <div class="step-item">
+            <span class="step-icon">🎉</span>
+            <span>Superá los <strong>3 niveles</strong> cada vez más difíciles para juntar puntos y festejar.</span>
+          </div>
+        </div>
+        <button id="btnBackFromHowTo" class="btn btn-slate">⬅️ Volver al Menú</button>
+      </div>
+    </section>
 
-let antes = 0;
-function bucle(ahora) {
-  const dt = Math.min(.05, (ahora - antes) / 1000 || 0);
-  antes = ahora;
-  if (jugando) {
-    tiempo += dt;
-    actualizar(dt);
-    if (jugando) dibujar();
-  }
-  requestAnimationFrame(bucle);
-}
+    <!-- CONFIGURACIÓN -->
+    <section id="settingsScreen" class="screen">
+      <div class="card">
+        <h2>⚙️ Configuración</h2>
+        <div class="setting-group">
+          <span class="setting-label">🔊 Sonido (Web Audio)</span>
+          <div class="seg-row two">
+            <button id="soundOnBtn" class="seg-btn selected">🔊 Activado</button>
+            <button id="soundOffBtn" class="seg-btn">🔇 Silencio</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <span class="setting-label">🔥 Dificultad</span>
+          <div class="seg-row">
+            <button class="seg-btn diff-btn" data-diff="easy">Fácil</button>
+            <button class="seg-btn diff-btn selected" data-diff="normal">Normal</button>
+            <button class="seg-btn diff-btn" data-diff="hard">Difícil</button>
+          </div>
+        </div>
+        <p id="diffHint" style="font-size:0.88rem;font-weight:700;color:#78350f;">Normal: 3 vidas, velocidad equilibrada.</p>
+        <button id="btnBackFromSettings" class="btn btn-slate">⬅️ Volver al Menú</button>
+      </div>
+    </section>
 
-/* ---------- Controles ---------- */
-function apuntar(e) {
-  if (!jugando) return;
-  const r = lienzo.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width * ANCHO;
-  const y = (e.clientY - r.top) / r.height * alto;
-  pato.dx = Math.max(45, Math.min(ANCHO - 45, x));
-  pato.dy = Math.max(130, Math.min(alto - 40, y));
-}
-lienzo.addEventListener("pointerdown", e => { activarAudio(); lienzo.setPointerCapture(e.pointerId); apuntar(e); sonidos.cuac(); });
-lienzo.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") apuntar(e); });
+    <!-- CRÉDITOS -->
+    <section id="creditsScreen" class="screen">
+      <div class="card">
+        <h2>🏆 Créditos</h2>
+        <div class="credit-box">
+          <div>
+            <div class="credit-role">Institución</div>
+            <div class="credit-name">Escuela Primaria N°24 de Chasicó</div>
+          </div>
+          <div>
+            <div class="credit-role">Equipo</div>
+            <div class="credit-name">Club de Tecnología</div>
+          </div>
+          <div>
+            <div class="credit-role">Docente a cargo</div>
+            <div class="credit-name">Prof. Cristian H. Elizalde</div>
+          </div>
+          <div>
+            <div class="credit-role">Creado por</div>
+            <div class="credit-name">🌟 Cati, Naza y Jere 🌟</div>
+          </div>
+        </div>
+        <p style="font-size:0.86rem;font-weight:700;color:#78350f;">Hecho 100% en un solo archivo HTML con Canvas, SVG y Web Audio.</p>
+        <button id="btnBackFromCredits" class="btn btn-slate">⬅️ Volver al Menú</button>
+      </div>
+    </section>
 
-document.addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  activarAudio();
-  if (b.id === "btnSonido") { sonido = !sonido; guardar("capi_sonido", sonido ? "si" : "no"); actualizarTextos(); }
-  if (b.dataset.dif) { dificultad = b.dataset.dif; guardar("capi_dif", dificultad); actualizarTextos(); }
-  sonidos.boton();
-  if (b.dataset.ir) mostrar(b.dataset.ir);
-  switch (b.dataset.accion) {
-    case "jugar":  nuevaPartida(); break;
-    case "borrar": record = 0; guardar("capi_record", 0); nuevaPartida(); break;
-    case "pausa":  mostrar("pausa"); break;
-    case "seguir": verJuego(); break;
-    case "menu":   mostrar("menu"); break;
-  }
-});
-document.addEventListener("visibilitychange", () => { if (document.hidden && jugando) mostrar("pausa"); });
-window.addEventListener("resize", () => { if ($("juego").classList.contains("activa")) ajustar(); });
+    <!-- PANTALLA DE JUEGO -->
+    <section id="gameScreen" class="screen">
+      <div id="hud">
+        <div class="hud-top">
+          <span id="hudLevel" class="hud-pill">Nivel 1/3</span>
+          <span id="hudScore" class="hud-pill">⭐ 0</span>
+          <span id="hudLives" class="hud-pill">❤️❤️❤️</span>
+          <button id="btnPause" class="hud-menu-btn">⏸️ Menú</button>
+        </div>
+        <div class="boss-bar-wrap">
+          <span>🐗 500 KG</span>
+          <div class="boss-bar-bg">
+            <div id="bossBarFill" class="boss-bar-fill"></div>
+          </div>
+          <span id="bossHpText">5/5</span>
+        </div>
+      </div>
 
-actualizarTextos();
-requestAnimationFrame(bucle);
-</script>
+      <div id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+        <div id="gameToast">¡Agarrá el arma del piso!</div>
+      </div>
+
+      <div id="controls">
+        <div id="joystickZone" aria-label="Joystick de movimiento">
+          <div id="joystickKnob"></div>
+        </div>
+        <div class="ctrl-center-info">
+          <div id="weaponStatusBadge">Sin arma</div>
+          <span id="ammoText">Buscala en el piso</span>
+        </div>
+        <button id="actionBtn" class="unarmed" aria-label="Atacar">
+          <span style="font-size:1.7rem;">🎯</span>
+          <span id="actionBtnLabel">SIN ARMA</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MODAL PAUSA -->
+    <div id="pauseModal" class="overlay-modal">
+      <div class="card">
+        <h2>⏸️ Juego en Pausa</h2>
+        <p id="pauseLevelInfo" style="font-weight:700;color:#78350f;">Nivel 1</p>
+        <button id="btnResume" class="btn btn-play">▶️ Seguir Jugando</button>
+        <button id="btnRestartLevel" class="btn btn-amber">🔄 Reiniciar Nivel</button>
+        <button id="btnQuitToMenu" class="btn btn-slate">🏠 Volver al Menú</button>
+      </div>
+    </div>
+
+    <!-- MODAL FIN DE NIVEL / VICTORIA / DERROTA -->
+    <div id="resultModal" class="overlay-modal">
+      <div class="card">
+        <div id="resultStars" class="stars-row">⭐⭐⭐</div>
+        <h2 id="resultTitle">¡Nivel Superado!</h2>
+        <p id="resultMsg" style="font-weight:700;color:#78350f;"></p>
+        <p id="resultScore" style="font-size:1.25rem;font-weight:900;color:#15803d;"></p>
+        <button id="btnNextLevel" class="btn btn-play">➡️ Siguiente Nivel</button>
+        <button id="btnRetry" class="btn btn-amber">🔄 Jugar de Nuevo</button>
+        <button id="btnResultMenu" class="btn btn-slate">🏠 Volver al Menú</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // --- STATE & CONFIG ---
+      const DIFFICULTIES = {
+        easy:   { label: 'Fácil',  lives: 4, speedMult: 0.78, hint: 'Fácil: 4 vidas, chancho más tranquilo.' },
+        normal: { label: 'Normal', lives: 3, speedMult: 1.0,  hint: 'Normal: 3 vidas, velocidad equilibrada.' },
+        hard:   { label: 'Difícil',lives: 2, speedMult: 1.24, hint: 'Difícil: 2 vidas, ¡chancho furioso!' }
+      };
+
+      const LEVELS = [
+        {
+          num: 1,
+          name: 'El Potrero',
+          bossHp: 5,
+          bossSpeed: 92,
+          chargeSpeed: 210,
+          chargeCooldown: 3.4,
+          bales: 2,
+          puddles: 0,
+          rain: false
+        },
+        {
+          num: 2,
+          name: 'El Barrial',
+          bossHp: 8,
+          bossSpeed: 118,
+          chargeSpeed: 260,
+          chargeCooldown: 2.6,
+          bales: 3,
+          puddles: 2,
+          rain: false
+        },
+        {
+          num: 3,
+          name: 'Tormenta de Chasicó',
+          bossHp: 11,
+          bossSpeed: 142,
+          chargeSpeed: 315,
+          chargeCooldown: 2.0,
+          bales: 4,
+          puddles: 3,
+          rain: true
+        }
+      ];
+
+      let settings = {
+        sound: true,
+        difficulty: 'normal'
+      };
+
+      // --- WEB AUDIO SYNTHESIZER (No external files) ---
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!settings.sound) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.18, slideTo = null, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const sfx = {
+        click() { playTone(520, 0.07, 'triangle', 0.14, 680); },
+        pickup() {
+          playTone(440, 0.1, 'triangle', 0.2, 660, 0);
+          playTone(660, 0.14, 'triangle', 0.2, 880, 0.08);
+        },
+        shoot() {
+          playTone(280, 0.12, 'sawtooth', 0.2, 70);
+          playTone(540, 0.06, 'square', 0.12, 160);
+        },
+        hitBoss() {
+          playTone(180, 0.16, 'square', 0.22, 95);
+          playTone(320, 0.1, 'triangle', 0.15, 220, 0.04);
+        },
+        hurt() {
+          playTone(190, 0.25, 'sawtooth', 0.24, 60);
+        },
+        chargeWarn() {
+          playTone(340, 0.12, 'square', 0.12, 420);
+        },
+        winLevel() {
+          [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.22, null, i * 0.11));
+        },
+        winGame() {
+          const notes = [523, 659, 784, 1046, 784, 1046, 1318];
+          notes.forEach((f, i) => playTone(f, 0.22, 'triangle', 0.24, null, i * 0.12));
+        },
+        lose() {
+          [320, 260, 200, 140].forEach((f, i) => playTone(f, 0.22, 'sawtooth', 0.18, null, i * 0.14));
+        }
+      };
+
+      // --- DOM ELEMENTS ---
+      const screens = {
+        menu: document.getElementById('menuScreen'),
+        howTo: document.getElementById('howToScreen'),
+        settings: document.getElementById('settingsScreen'),
+        credits: document.getElementById('creditsScreen'),
+        game: document.getElementById('gameScreen')
+      };
+
+      const pauseModal = document.getElementById('pauseModal');
+      const resultModal = document.getElementById('resultModal');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      const hudLevel = document.getElementById('hudLevel');
+      const hudScore = document.getElementById('hudScore');
+      const hudLives = document.getElementById('hudLives');
+      const bossBarFill = document.getElementById('bossBarFill');
+      const bossHpText = document.getElementById('bossHpText');
+      const gameToast = document.getElementById('gameToast');
+
+      const joystickZone = document.getElementById('joystickZone');
+      const joystickKnob = document.getElementById('joystickKnob');
+      const actionBtn = document.getElementById('actionBtn');
+      const actionBtnLabel = document.getElementById('actionBtnLabel');
+      const weaponStatusBadge = document.getElementById('weaponStatusBadge');
+      const ammoText = document.getElementById('ammoText');
+
+      // --- NAVIGATION ---
+      function showScreen(name) {
+        Object.values(screens).forEach(s => s.classList.remove('active'));
+        screens[name].classList.add('active');
+        pauseModal.classList.remove('active');
+        resultModal.classList.remove('active');
+      }
+
+      document.getElementById('btnPlay').addEventListener('click', () => {
+        sfx.click();
+        startNewGame();
+      });
+      document.getElementById('btnHowTo').addEventListener('click', () => { sfx.click(); showScreen('howTo'); });
+      document.getElementById('btnSettings').addEventListener('click', () => { sfx.click(); showScreen('settings'); });
+      document.getElementById('btnCredits').addEventListener('click', () => { sfx.click(); showScreen('credits'); });
+
+      document.getElementById('btnBackFromHowTo').addEventListener('click', () => { sfx.click(); showScreen('menu'); });
+      document.getElementById('btnBackFromSettings').addEventListener('click', () => { sfx.click(); showScreen('menu'); });
+      document.getElementById('btnBackFromCredits').addEventListener('click', () => { sfx.click(); showScreen('menu'); });
+
+      // Settings controls
+      const soundOnBtn = document.getElementById('soundOnBtn');
+      const soundOffBtn = document.getElementById('soundOffBtn');
+      soundOnBtn.addEventListener('click', () => {
+        settings.sound = true;
+        soundOnBtn.classList.add('selected');
+        soundOffBtn.classList.remove('selected');
+        sfx.click();
+      });
+      soundOffBtn.addEventListener('click', () => {
+        settings.sound = false;
+        soundOffBtn.classList.add('selected');
+        soundOnBtn.classList.remove('selected');
+      });
+
+      const diffHint = document.getElementById('diffHint');
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          settings.difficulty = btn.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          diffHint.textContent = DIFFICULTIES[settings.difficulty].hint;
+        });
+      });
+
+      // Pause & Result Modal buttons
+      document.getElementById('btnPause').addEventListener('click', () => {
+        if (game.status !== 'playing') return;
+        sfx.click();
+        game.status = 'paused';
+        document.getElementById('pauseLevelInfo').textContent = `Nivel ${game.levelIndex + 1}: ${LEVELS[game.levelIndex].name}`;
+        pauseModal.classList.add('active');
+      });
+
+      document.getElementById('btnResume').addEventListener('click', () => {
+        sfx.click();
+        pauseModal.classList.remove('active');
+        game.status = 'playing';
+        game.lastTime = performance.now();
+      });
+
+      document.getElementById('btnRestartLevel').addEventListener('click', () => {
+        sfx.click();
+        pauseModal.classList.remove('active');
+        loadLevel(game.levelIndex);
+      });
+
+      document.getElementById('btnQuitToMenu').addEventListener('click', () => {
+        sfx.click();
+        stopLoop();
+        showScreen('menu');
+      });
+
+      document.getElementById('btnNextLevel').addEventListener('click', () => {
+        sfx.click();
+        resultModal.classList.remove('active');
+        loadLevel(game.levelIndex + 1);
+      });
+
+      document.getElementById('btnRetry').addEventListener('click', () => {
+        sfx.click();
+        resultModal.classList.remove('active');
+        if (game.status === 'victory') {
+          startNewGame();
+        } else {
+          loadLevel(game.levelIndex);
+        }
+      });
+
+      document.getElementById('btnResultMenu').addEventListener('click', () => {
+        sfx.click();
+        stopLoop();
+        showScreen('menu');
+      });
+
+      // --- INPUT: JOYSTICK + KEYBOARD + ACTION ---
+      const input = {
+        jx: 0,
+        jy: 0,
+        keys: {}
+      };
+
+      let joyPointerId = null;
+      const JOY_MAX = 38;
+
+      function updateJoystickFromPoint(clientX, clientY) {
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > JOY_MAX) {
+          dx = (dx / dist) * JOY_MAX;
+          dy = (dy / dist) * JOY_MAX;
+        }
+        joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        input.jx = dx / JOY_MAX;
+        input.jy = dy / JOY_MAX;
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+        input.jx = 0;
+        input.jy = 0;
+      }
+
+      joystickZone.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        joyPointerId = e.pointerId;
+        joystickZone.setPointerCapture(e.pointerId);
+        updateJoystickFromPoint(e.clientX, e.clientY);
+      });
+
+      joystickZone.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        updateJoystickFromPoint(e.clientX, e.clientY);
+      });
+
+      joystickZone.addEventListener('pointerup', (e) => {
+        if (e.pointerId === joyPointerId) resetJoystick();
+      });
+      joystickZone.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === joyPointerId) resetJoystick();
+      });
+
+      actionBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        tryFire();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        input.keys[e.code] = true;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (game.status === 'playing') {
+            e.preventDefault();
+            tryFire();
+          }
+        }
+        if (e.code === 'Escape' && game.status === 'playing') {
+          document.getElementById('btnPause').click();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        input.keys[e.code] = false;
+      });
+
+      // --- GAME ENGINE ---
+      const game = {
+        status: 'idle', // idle, playing, paused, levelclear, victory, gameover
+        rafId: null,
+        lastTime: 0,
+        width: 400,
+        height: 460,
+        levelIndex: 0,
+        score: 0,
+        lives: 3,
+        toastTimer: 0,
+        mike: null,
+        boss: null,
+        weapon: null,
+        bullets: [],
+        obstacles: [],
+        puddles: [],
+        particles: [],
+        rainDrops: []
+      };
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        game.width = rect.width;
+        game.height = rect.height;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function showToast(msg, sec = 2.2) {
+        gameToast.textContent = msg;
+        gameToast.classList.add('show');
+        game.toastTimer = sec;
+      }
+
+      function stopLoop() {
+        if (game.rafId) {
+          cancelAnimationFrame(game.rafId);
+          game.rafId = null;
+        }
+        game.status = 'idle';
+      }
+
+      function startNewGame() {
+        game.score = 0;
+        game.levelIndex = 0;
+        showScreen('game');
+        resizeCanvas();
+        loadLevel(0);
+      }
+
+      function spawnWeaponAwayFromMike() {
+        const margin = 46;
+        let wx = margin + Math.random() * (game.width - margin * 2);
+        let wy = margin + Math.random() * (game.height - margin * 2);
+        for (let i = 0; i < 12; i++) {
+          const cx = margin + Math.random() * (game.width - margin * 2);
+          const cy = margin + Math.random() * (game.height - margin * 2);
+          if (Math.hypot(cx - game.mike.x, cy - game.mike.y) > 110) {
+            wx = cx;
+            wy = cy;
+            break;
+          }
+        }
+        game.weapon = { x: wx, y: wy, active: true, pulse: 0 };
+      }
+
+      function loadLevel(idx) {
+        stopLoop();
+        game.levelIndex = idx;
+        const lvl = LEVELS[idx];
+        const diff = DIFFICULTIES[settings.difficulty];
+
+        game.lives = diff.lives;
+        game.bullets = [];
+        game.particles = [];
+        game.rainDrops = [];
+
+        game.mike = {
+          x: game.width * 0.25,
+          y: game.height * 0.78,
+          r: 20,
+          speed: 175,
+          facingX: 1,
+          facingY: 0,
+          hasWeapon: false,
+          ammo: 0,
+          invuln: 0,
+          fireCooldown: 0,
+          gallop: 0
+        };
+
+        game.boss = {
+          x: game.width * 0.72,
+          y: game.height * 0.24,
+          r: 30,
+          hp: lvl.bossHp,
+          maxHp: lvl.bossHp,
+          baseSpeed: lvl.bossSpeed * diff.speedMult,
+          chargeSpeed: lvl.chargeSpeed * diff.speedMult,
+          state: 'chase', // chase, telegraph, charge, stunned
+          stateTimer: 1.5,
+          chargeTimer: lvl.chargeCooldown,
+          vx: 0,
+          vy: 0,
+          hitFlash: 0
+        };
+
+        // Obstacles (fardos de pasto)
+        game.obstacles = [];
+        const pad = 65;
+        for (let i = 0; i < lvl.bales; i++) {
+          const ox = pad + Math.random() * (game.width - pad * 2);
+          const oy = pad + 40 + Math.random() * (game.height - pad * 2 - 40);
+          if (Math.hypot(ox - game.mike.x, oy - game.mike.y) > 70 &&
+              Math.hypot(ox - game.boss.x, oy - game.boss.y) > 75) {
+            game.obstacles.push({ x: ox, y: oy, r: 22 });
+          }
+        }
+
+        // Mud puddles
+        game.puddles = [];
+        for (let i = 0; i < lvl.puddles; i++) {
+          game.puddles.push({
+            x: 60 + Math.random() * (game.width - 120),
+            y: 70 + Math.random() * (game.height - 140),
+            rx: 34,
+            ry: 22
+          });
+        }
+
+        if (lvl.rain) {
+          for (let i = 0; i < 45; i++) {
+            game.rainDrops.push({
+              x: Math.random() * game.width,
+              y: Math.random() * game.height,
+              len: 10 + Math.random() * 10
+            });
+          }
+        }
+
+        spawnWeaponAwayFromMike();
+        updateHud();
+        updateActionUI();
+        showToast(`Nivel ${lvl.num}: ${lvl.name} — ¡Buscá el arma!`, 2.6);
+
+        game.status = 'playing';
+        game.lastTime = performance.now();
+        game.rafId = requestAnimationFrame(loop);
+      }
+
+      function updateHud() {
+        const lvl = LEVELS[game.levelIndex];
+        hudLevel.textContent = `Nivel ${lvl.num}/3`;
+        hudScore.textContent = `⭐ ${game.score}`;
+        hudLives.textContent = '❤️'.repeat(Math.max(0, game.lives)) || '💔';
+        const pct = Math.max(0, (game.boss.hp / game.boss.maxHp) * 100);
+        bossBarFill.style.width = `${pct}%`;
+        bossHpText.textContent = `${Math.max(0, game.boss.hp)}/${game.boss.maxHp}`;
+      }
+
+      function updateActionUI() {
+        const m = game.mike;
+        if (!m) return;
+        if (m.hasWeapon && m.ammo > 0) {
+          actionBtn.classList.remove('unarmed');
+          actionBtn.classList.add('armed');
+          actionBtnLabel.textContent = '¡ATACAR!';
+          weaponStatusBadge.textContent = '🔫 Armado';
+          weaponStatusBadge.style.background = '#15803d';
+          ammoText.textContent = `Tiros: ${m.ammo}`;
+        } else {
+          actionBtn.classList.remove('armed');
+          actionBtn.classList.add('unarmed');
+          actionBtnLabel.textContent = 'SIN ARMA';
+          weaponStatusBadge.textContent = 'Sin arma';
+          weaponStatusBadge.style.background = '#334155';
+          ammoText.textContent = 'Buscala en el piso';
+        }
+      }
+
+      function tryFire() {
+        if (game.status !== 'playing') return;
+        const m = game.mike;
+        if (!m.hasWeapon || m.ammo <= 0 || m.fireCooldown > 0) return;
+
+        // Slight smart-aim assist toward the giant 500kg chancho
+        let dx = m.facingX;
+        let dy = m.facingY;
+        const toBossX = game.boss.x - m.x;
+        const toBossY = game.boss.y - m.y;
+        const dist = Math.hypot(toBossX, toBossY) || 1;
+        const bx = toBossX / dist;
+        const by = toBossY / dist;
+        if (dx * bx + dy * by > 0.35 || dist < 150) {
+          dx = bx;
+          dy = by;
+        }
+
+        game.bullets.push({
+          x: m.x + dx * 22,
+          y: m.y + dy * 22,
+          vx: dx * 430,
+          vy: dy * 430,
+          r: 7
+        });
+
+        m.ammo -= 1;
+        m.fireCooldown = 0.28;
+        sfx.shoot();
+        spawnBurst(m.x + dx * 22, m.y + dy * 22, '#fde047', 6);
+
+        if (m.ammo <= 0) {
+          m.hasWeapon = false;
+          spawnWeaponAwayFromMike();
+          showToast('¡Sin tiros! Agarrá el arma del piso', 2.0);
+        }
+        updateActionUI();
+      }
+
+      function spawnBurst(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 140;
+          game.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            color,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      function spawnConfetti(count = 60) {
+        const colors = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#ec4899', '#a855f7'];
+        for (let i = 0; i < count; i++) {
+          game.particles.push({
+            x: Math.random() * game.width,
+            y: -10 - Math.random() * 60,
+            vx: (Math.random() - 0.5) * 140,
+            vy: 90 + Math.random() * 160,
+            life: 2.2 + Math.random() * 1.4,
+            maxLife: 3.6,
+            color: colors[i % colors.length],
+            size: 5 + Math.random() * 5
+          });
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - game.lastTime) / 1000);
+        game.lastTime = now;
+
+        if (game.status === 'playing') {
+          updateGame(dt);
+        } else if (game.status === 'levelclear' || game.status === 'victory') {
+          updateParticles(dt);
+        }
+
+        renderGame();
+        game.rafId = requestAnimationFrame(loop);
+      }
+
+      function updateParticles(dt) {
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) game.particles.splice(i, 1);
+        }
+      }
+
+      function resolveObstacleCollisions(ent) {
+        for (const ob of game.obstacles) {
+          const dx = ent.x - ob.x;
+          const dy = ent.y - ob.y;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          const minDist = ent.r + ob.r;
+          if (dist < minDist) {
+            const push = minDist - dist;
+            ent.x += (dx / dist) * push;
+            ent.y += (dy / dist) * push;
+          }
+        }
+        const pad = ent.r + 14;
+        ent.x = Math.max(pad, Math.min(game.width - pad, ent.x));
+        ent.y = Math.max(pad, Math.min(game.height - pad, ent.y));
+      }
+
+      function updateGame(dt) {
+        const m = game.mike;
+        const b = game.boss;
+
+        if (game.toastTimer > 0) {
+          game.toastTimer -= dt;
+          if (game.toastTimer <= 0) gameToast.classList.remove('show');
+        }
+
+        if (m.invuln > 0) m.invuln -= dt;
+        if (m.fireCooldown > 0) m.fireCooldown -= dt;
+        if (b.hitFlash > 0) b.hitFlash -= dt;
+
+        // Movement input (joystick + keyboard)
+        let mx = input.jx;
+        let my = input.jy;
+        if (input.keys['ArrowLeft'] || input.keys['KeyA']) mx -= 1;
+        if (input.keys['ArrowRight'] || input.keys['KeyD']) mx += 1;
+        if (input.keys['ArrowUp'] || input.keys['KeyW']) my -= 1;
+        if (input.keys['ArrowDown'] || input.keys['KeyS']) my += 1;
+
+        const mag = Math.hypot(mx, my);
+        if (mag > 1) { mx /= mag; my /= mag; }
+
+        let curSpeed = m.speed;
+        for (const pud of game.puddles) {
+          const nx = (m.x - pud.x) / pud.rx;
+          const ny = (m.y - pud.y) / pud.ry;
+          if (nx * nx + ny * ny <= 1) {
+            curSpeed *= 0.58;
+            break;
+          }
+        }
+
+        if (mag > 0.08) {
+          m.x += mx * curSpeed * dt;
+          m.y += my * curSpeed * dt;
+          m.facingX = mx / mag;
+          m.facingY = my / mag;
+          m.gallop += dt * 14;
+        }
+        resolveObstacleCollisions(m);
+
+        // Weapon pickup on the floor
+        if (game.weapon && game.weapon.active) {
+          game.weapon.pulse += dt * 5;
+          if (Math.hypot(m.x - game.weapon.x, m.y - game.weapon.y) < m.r + 22) {
+            game.weapon.active = false;
+            m.hasWeapon = true;
+            m.ammo = 3;
+            game.score += 50;
+            sfx.pickup();
+            spawnBurst(game.weapon.x, game.weapon.y, '#facc15', 14);
+            showToast('¡Arma agarrada! Tocá ATACAR', 1.8);
+            updateHud();
+            updateActionUI();
+          }
+        }
+
+        // Boss AI (500 kg Chancho)
+        if (b.state === 'chase') {
+          const dx = m.x - b.x;
+          const dy = m.y - b.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          b.x += (dx / dist) * b.baseSpeed * dt;
+          b.y += (dy / dist) * b.baseSpeed * dt;
+          b.chargeTimer -= dt;
+          if (b.chargeTimer <= 0 && dist < 290) {
+            b.state = 'telegraph';
+            b.stateTimer = 0.55;
+            b.vx = (dx / dist) * b.chargeSpeed;
+            b.vy = (dy / dist) * b.chargeSpeed;
+            sfx.chargeWarn();
+          }
+        } else if (b.state === 'telegraph') {
+          b.stateTimer -= dt;
+          if (b.stateTimer <= 0) {
+            b.state = 'charge';
+            b.stateTimer = 0.72;
+          }
+        } else if (b.state === 'charge') {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.stateTimer -= dt;
+          if (b.stateTimer <= 0) {
+            b.state = 'chase';
+            b.chargeTimer = LEVELS[game.levelIndex].chargeCooldown;
+          }
+        } else if (b.state === 'stunned') {
+          b.stateTimer -= dt;
+          if (b.stateTimer <= 0) {
+            b.state = 'chase';
+          }
+        }
+        resolveObstacleCollisions(b);
+
+        // Bullets vs Boss & Obstacles
+        for (let i = game.bullets.length - 1; i >= 0; i--) {
+          const bul = game.bullets[i];
+          bul.x += bul.vx * dt;
+          bul.y += bul.vy * dt;
+
+          let remove = false;
+          if (bul.x < 0 || bul.x > game.width || bul.y < 0 || bul.y > game.height) {
+            remove = true;
+          }
+          for (const ob of game.obstacles) {
+            if (Math.hypot(bul.x - ob.x, bul.y - ob.y) < ob.r + bul.r) {
+              spawnBurst(bul.x, bul.y, '#d97706', 6);
+              remove = true;
+              break;
+            }
+          }
+          if (!remove && Math.hypot(bul.x - b.x, bul.y - b.y) < b.r + bul.r) {
+            remove = true;
+            b.hp -= 1;
+            b.hitFlash = 0.2;
+            b.state = 'stunned';
+            b.stateTimer = 0.22;
+            game.score += 100;
+            sfx.hitBoss();
+            spawnBurst(bul.x, bul.y, '#ef4444', 16);
+            updateHud();
+
+            if (b.hp <= 0) {
+              handleLevelWin();
+              return;
+            }
+          }
+          if (remove) game.bullets.splice(i, 1);
+        }
+
+        // Boss vs Mike collision
+        if (m.invuln <= 0 && Math.hypot(m.x - b.x, m.y - b.y) < m.r + b.r - 4) {
+          game.lives -= 1;
+          m.invuln = 1.6;
+          sfx.hurt();
+          spawnBurst(m.x, m.y, '#ffffff', 16);
+
+          // Knockback
+          const kx = m.x - b.x;
+          const ky = m.y - b.y;
+          const kd = Math.hypot(kx, ky) || 1;
+          m.x += (kx / kd) * 45;
+          m.y += (ky / kd) * 45;
+          resolveObstacleCollisions(m);
+
+          // Drop weapon back on the floor if Mike was carrying it!
+          if (m.hasWeapon) {
+            m.hasWeapon = false;
+            m.ammo = 0;
+            spawnWeaponAwayFromMike();
+            showToast('¡Te chocó! Se cayó el arma al piso', 2.2);
+          } else {
+            showToast('¡Cuidado con el chancho de 500 kg!', 1.8);
+          }
+
+          updateHud();
+          updateActionUI();
+
+          if (game.lives <= 0) {
+            handleGameOver();
+            return;
+          }
+        }
+
+        // Rain
+        for (const r of game.rainDrops) {
+          r.x -= 45 * dt;
+          r.y += 320 * dt;
+          if (r.y > game.height) { r.y = -15; r.x = Math.random() * game.width; }
+          if (r.x < 0) r.x += game.width;
+        }
+
+        updateParticles(dt);
+      }
+
+      function handleLevelWin() {
+        const bonus = game.lives * 150;
+        game.score += bonus;
+        updateHud();
+        spawnConfetti(85);
+
+        const isFinal = game.levelIndex >= LEVELS.length - 1;
+        if (isFinal) {
+          game.status = 'victory';
+          sfx.winGame();
+          document.getElementById('resultStars').textContent = '🏆⭐⭐⭐🏆';
+          document.getElementById('resultTitle').textContent = '¡CAMPEÓN DE CHASICÓ!';
+          document.getElementById('resultMsg').textContent = '¡Derrotaste al chancho de 500 kilos en los 3 niveles! ¡A festejar!';
+          document.getElementById('btnNextLevel').style.display = 'none';
+        } else {
+          game.status = 'levelclear';
+          sfx.winLevel();
+          document.getElementById('resultStars').textContent = '⭐⭐⭐';
+          document.getElementById('resultTitle').textContent = `¡Nivel ${game.levelIndex + 1} Superado!`;
+          document.getElementById('resultMsg').textContent = `¡Bien ahí, Mike! Bonus por vidas: +${bonus} pts.`;
+          document.getElementById('btnNextLevel').style.display = 'flex';
+        }
+        document.getElementById('resultScore').textContent = `Puntos totales: ${game.score}`;
+        resultModal.classList.add('active');
+      }
+
+      function handleGameOver() {
+        game.status = 'gameover';
+        sfx.lose();
+        document.getElementById('resultStars').textContent = '💥🐗💥';
+        document.getElementById('resultTitle').textContent = '¡Te ganó el chancho!';
+        document.getElementById('resultMsg').textContent = '¡El chancho de 500 kg embistió muy fuerte! Volvé a intentarlo.';
+        document.getElementById('resultScore').textContent = `Puntos logrados: ${game.score}`;
+        document.getElementById('btnNextLevel').style.display = 'none';
+        resultModal.classList.add('active');
+      }
+
+      // --- RENDERING ---
+      function renderGame() {
+        const w = game.width;
+        const h = game.height;
+
+        // Field background
+        const grd = ctx.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, '#86efac');
+        grd.addColorStop(0.5, '#4ade80');
+        grd.addColorStop(1, '#22c55e');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, w, h);
+
+        // Wooden fence border
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, w - 10, h - 10);
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+
+        // Mud puddles
+        for (const p of game.puddles) {
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath();
+          ctx.ellipse(p.x - 5, p.y - 3, p.rx * 0.7, p.ry * 0.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hay bales
+        for (const ob of game.obstacles) {
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.beginPath();
+          ctx.ellipse(ob.x, ob.y + 14, ob.r, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#eab308';
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(ob.x - 10, ob.y - 6);
+          ctx.lineTo(ob.x + 10, ob.y - 6);
+          ctx.moveTo(ob.x - 12, ob.y + 4);
+          ctx.lineTo(ob.x + 12, ob.y + 4);
+          ctx.stroke();
+        }
+
+        // Weapon on the floor
+        if (game.weapon && game.weapon.active) {
+          const wp = game.weapon;
+          const ringR = 22 + Math.sin(wp.pulse) * 4;
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y, 17, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rifle / launcher icon
+          ctx.save();
+          ctx.translate(wp.x, wp.y);
+          ctx.rotate(-0.3);
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-14, 0, 14, 6);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-4, -4, 20, 5);
+          ctx.restore();
+        }
+
+        // Mike on horseback
+        if (game.mike) drawMike(game.mike);
+
+        // 500 kg Chancho
+        if (game.boss) drawBoss(game.boss);
+
+        // Bullets
+        for (const bul of game.bullets) {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bul.x, bul.y, bul.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Rain (Level 3)
+        if (game.rainDrops.length > 0) {
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (const r of game.rainDrops) {
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - 4, r.y + r.len);
+          }
+          ctx.stroke();
+        }
+
+        // Particles & Confetti
+        for (const p of game.particles) {
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.5));
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawMike(m) {
+        if (m.invuln > 0 && Math.floor(m.invuln * 14) % 2 === 0) return;
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        const dir = m.facingX >= 0 ? 1 : -1;
+        const bob = Math.sin(m.gallop) * 2.5;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.scale(dir, 1);
+
+        // Horse legs
+        ctx.fillStyle = '#78350f';
+        const legSwing = Math.sin(m.gallop) * 4;
+        ctx.fillRect(-13 + legSwing, 6, 5, 13);
+        ctx.fillRect(7 - legSwing, 6, 5, 13);
+
+        // Horse body & head
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(0, 3 + bob * 0.4, 19, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(16, -6 + bob * 0.4, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mike torso
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(-6, -15 + bob, 12, 14);
+        // Head
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -21 + bob, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Gaucho hat
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.ellipse(0, -26 + bob, 11, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-5, -31 + bob, 10, 5);
+
+        // Weapon if held
+        if (m.hasWeapon) {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(3, -10 + bob, 18, 4);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(18, -11 + bob, 4, 6);
+        }
+
+        ctx.restore();
+      }
+
+      function drawBoss(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, 24, 32, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Telegraph warning
+        if (b.state === 'telegraph') {
+          ctx.fillStyle = '#ef4444';
+          ctx.font = '900 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠️ ¡EMBESTIDA!', 0, -34);
+        }
+
+        const dir = game.mike && game.mike.x < b.x ? -1 : 1;
+        ctx.scale(dir, 1);
+
+        // Body (500 kg!)
+        ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#f472b6';
+        ctx.strokeStyle = '#831843';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 30, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Legs
+        ctx.fillStyle = '#db2777';
+        ctx.fillRect(-18, 15, 8, 12);
+        ctx.fillRect(10, 15, 8, 12);
+
+        // Snout & tusks
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath();
+        ctx.ellipse(25, 3, 9, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(28, 7);
+        ctx.lineTo(36, 0);
+        ctx.lineTo(29, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Angry eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(17, -7, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(12, -13);
+        ctx.lineTo(22, -9);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Label 500 KG
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeText('500 KG', b.x, b.y + 4);
+        ctx.fillText('500 KG', b.x, b.y + 4);
+      }
+
+      // Init canvas size once
+      window.addEventListener('load', resizeCanvas);
+    })();
+  </script>
 </body>
 </html>
