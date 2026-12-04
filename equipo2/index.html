@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mike y el Chancho de 500 Kilos — Escuela N°24 Chasicó</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="icono-192.png">
   <style>
     :root {
       --sky-top: #38bdf8;
@@ -552,6 +555,8 @@
         <button id="btnHowTo" class="btn btn-blue">📖 CÓMO SE JUEGA</button>
         <button id="btnSettings" class="btn btn-amber">⚙️ CONFIGURACIÓN</button>
         <button id="btnCredits" class="btn btn-purple">🏆 CRÉDITOS</button>
+        <button id="instalar" class="btn btn-slate">📲 INSTALAR EN EL CELULAR</button>
+        <p id="ayudaInstalar" aria-live="polite" style="font-size:0.85rem"></p>
       </div>
     </section>
 
@@ -1788,5 +1793,21 @@
       window.addEventListener('load', resizeCanvas);
     })();
   </script>
+<script>
+(function(){
+  const b=document.getElementById("instalar"), t=document.getElementById("ayudaInstalar");
+  let aviso=null;
+  if(matchMedia("(display-mode: standalone)").matches || navigator.standalone) b.hidden=true;
+  if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); aviso=e; });
+  addEventListener("appinstalled",()=>{ b.hidden=true; t.textContent=""; });
+  b.onclick=async()=>{
+    if(aviso){ aviso.prompt(); await aviso.userChoice; aviso=null; return; }
+    t.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? "En Safari: tocá Compartir y después «Agregar a inicio»."
+      : "Abrí el menú del navegador (⋮) y tocá «Instalar app» o «Agregar a pantalla principal».";
+  };
+})();
+</script>
 </body>
 </html>
