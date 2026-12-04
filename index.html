@@ -13,6 +13,7 @@ a{display:block;max-width:420px;margin:12px auto;padding:18px;border-radius:16px
 // Agregar una línea por juego: ["nombre-de-la-carpeta", "Nombre que se ve"]
 const JUEGOS = [
   ["chispita", "Chispita y las luces"],
+  ["equipo1", "Monstruos en la selva"],
 ];
 document.getElementById("lista").innerHTML =
   JUEGOS.map(([c, n]) => `<a href="${c}/">${n}</a>`).join("");
