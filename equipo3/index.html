@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Capi, el pato capitán</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: #0b4f6c; font-family: "Trebuchet MS", Verdana, sans-serif; }
+  body { display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
+  #app { position: relative; width: 100%; max-width: 520px; height: 100vh; height: 100dvh; overflow: hidden; background: #4fc3e8; }
+  .pantalla { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; overflow-y: auto; padding: 20px; gap: 12px;
+              background: linear-gradient(#bdeeff 0%, #7fd6f2 45%, #2ea3d1 100%); color: #083d56; text-align: center; }
+  .pantalla.activa { display: flex; }
+  .pantalla > :first-child { margin-top: auto; }
+  .pantalla > :last-child { margin-bottom: auto; }
+  .pantalla > * { flex-shrink: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.7rem; }
+  button { width: 100%; max-width: 340px; min-height: 58px; border: 0; border-radius: 18px; font: bold 1.25rem "Trebuchet MS", Verdana, sans-serif;
+           background: #fff; color: #083d56; box-shadow: 0 5px 0 #0b6a91; cursor: pointer; touch-action: manipulation; padding: 8px 12px; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b6a91; }
+  button.principal, button.elegido { background: #ffd23f; box-shadow: 0 5px 0 #b8860b; }
+  .caja { width: 100%; max-width: 340px; background: rgba(255,255,255,.92); border-radius: 18px; padding: 16px; font-size: 1.1rem; line-height: 1.5; }
+  .fila { display: flex; gap: 8px; width: 100%; max-width: 340px; }
+  .fila button { font-size: 1.05rem; }
+  #logo { width: 170px; height: 140px; }
+  #juego { position: absolute; inset: 0; display: none; }
+  #juego.activa { display: block; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #barra { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 10px; }
+  #barra button { width: auto; min-width: 100px; min-height: 52px; font-size: 1.05rem; }
+  #marcador { flex: 1; background: rgba(255,255,255,.92); border-radius: 14px; padding: 8px; text-align: center; font-weight: bold; color: #083d56; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="pantalla activa" id="menu">
+    <svg id="logo" viewBox="0 0 170 140" role="img" aria-label="Pato blanco con gorra de capitán">
+      <ellipse cx="85" cy="118" rx="78" ry="16" fill="#1d8dbd"/>
+      <ellipse cx="78" cy="96" rx="52" ry="30" fill="#fff"/>
+      <path d="M30 88 L12 68 L48 78 Z" fill="#fff"/>
+      <ellipse cx="70" cy="95" rx="27" ry="16" fill="#e6eef2"/>
+      <circle cx="112" cy="58" r="27" fill="#fff"/>
+      <path d="M133 58 Q164 60 154 70 Q142 76 130 70 Z" fill="#ff9f1c"/>
+      <circle cx="120" cy="53" r="4.5" fill="#222"/>
+      <path d="M90 38 Q108 8 134 36 Z" fill="#fff" stroke="#123a63" stroke-width="3"/>
+      <rect x="88" y="34" width="50" height="9" rx="4" fill="#123a63"/>
+      <circle cx="113" cy="27" r="4" fill="#ffd23f"/>
+      <path d="M15 117 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#bdeeff" stroke-width="4"/>
+    </svg>
+    <h1>Capi, el pato capitán</h1>
+    <button class="principal" data-accion="jugar">▶️ Jugar</button>
+    <button data-ir="ayuda">❓ Cómo se juega</button>
+    <button data-ir="config">⚙️ Configuración</button>
+    <button data-ir="reiniciar">🔄 Empezar de nuevo</button>
+    <button data-ir="creditos">⭐ Créditos</button>
+    <p id="record"></p>
+  </section>
+
+  <section class="pantalla" id="ayuda">
+    <h2>❓ Cómo se juega</h2>
+    <div class="caja">
+      <p>Capitán, a quien le decimos <b>Capi</b>, es un pato blanco que vive en el agua.</p>
+      <p>👆 Tocá o arrastrá el dedo (o el mouse) para que nade.</p>
+      <p>🌽 🌿 🐛 Comé la comida: <b>+1 punto</b>.</p>
+      <p>🥫 🛞 🥾 Esquivá la basura: <b>perdés 1 vida</b>.</p>
+      <p>🏆 Juntá <b>25 puntos</b> para ganar.</p>
+    </div>
+    <button class="principal" data-accion="jugar">▶️ Jugar</button>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <section class="pantalla" id="config">
+    <h2>⚙️ Configuración</h2>
+    <p><b>Sonido</b></p>
+    <button id="btnSonido"></button>
+    <p><b>Dificultad</b></p>
+    <div class="fila">
+      <button data-dif="facil">Fácil</button>
+      <button data-dif="normal">Normal</button>
+      <button data-dif="dificil">Difícil</button>
+    </div>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <section class="pantalla" id="reiniciar">
+    <h2>🔄 Empezar de nuevo</h2>
+    <div class="caja">Se borra el récord y arranca una partida nueva. ¿Seguimos?</div>
+    <button class="principal" data-accion="borrar">Sí, empezar de nuevo</button>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <section class="pantalla" id="creditos">
+    <h2>⭐ Créditos</h2>
+    <div class="caja">
+      <p><b>Escuela Primaria N.º 24 D4 Chasicó</b></p>
+      <p>Club de Tecnología</p>
+      <p>Prof. Cristian Elizalde</p>
+      <br>
+      <p>Creado por<br><b>Leire, Beja y Nay</b> 🦆</p>
+    </div>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <section class="pantalla" id="pausa">
+    <h2>⏸️ Pausa</h2>
+    <button class="principal" data-accion="seguir">▶️ Seguir</button>
+    <button data-accion="jugar">🔄 Empezar de nuevo</button>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <section class="pantalla" id="final">
+    <h2 id="finTitulo"></h2>
+    <div class="caja" id="finTexto"></div>
+    <button class="principal" data-accion="jugar">🔄 Jugar otra vez</button>
+    <button data-ir="menu">🏠 Volver al menú</button>
+  </section>
+
+  <div id="juego">
+    <canvas id="lienzo"></canvas>
+    <div id="barra">
+      <button data-accion="menu">🏠 Menú</button>
+      <div id="marcador"></div>
+      <button data-accion="pausa">⏸️ Pausa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
+const META = 25, ANCHO = 400;
+const NIVELES = {
+  facil:   { velocidad: .18, cada: 1.1, basura: .25, vidas: 5 },
+  normal:  { velocidad: .26, cada: .85, basura: .35, vidas: 3 },
+  dificil: { velocidad: .36, cada: .6,  basura: .48, vidas: 3 }
+};
+
+function leer(clave, defecto) {
+  try { return localStorage.getItem(clave) ?? defecto; } catch (e) { return defecto; }
+}
+function guardar(clave, valor) {
+  try { localStorage.setItem(clave, valor); } catch (e) {}
+}
+
+let sonido = leer("capi_sonido", "si") === "si";
+let dificultad = leer("capi_dif", "normal");
+if (!NIVELES[dificultad]) dificultad = "normal";
+let record = Number(leer("capi_record", 0)) || 0;
+
+/* ---------- Sonidos con Web Audio ---------- */
+let audio = null;
+function activarAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audio) audio = new AC();
+  if (audio.state === "suspended") audio.resume();
+}
+function nota(desde, hasta, duracion, tipo = "sine", espera = 0) {
+  if (!sonido || !audio) return;
+  const t = audio.currentTime + espera;
+  const osc = audio.createOscillator(), vol = audio.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(desde, t);
+  osc.frequency.exponentialRampToValueAtTime(hasta, t + duracion);
+  vol.gain.setValueAtTime(.18, t);
+  vol.gain.exponentialRampToValueAtTime(.001, t + duracion);
+  osc.connect(vol); vol.connect(audio.destination);
+  osc.start(t); osc.stop(t + duracion);
+}
+const sonidos = {
+  boton:  () => nota(500, 700, .08),
+  cuac:   () => nota(520, 240, .16, "sawtooth"),
+  comer:  () => { nota(600, 900, .09); nota(900, 1300, .1, "sine", .08); },
+  golpe:  () => nota(220, 60, .3, "square"),
+  ganar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f, .22, "triangle", i * .15)),
+  perder: () => [392, 330, 262].forEach((f, i) => nota(f, f * .9, .3, "triangle", i * .22))
+};
+
+/* ---------- Pantallas ---------- */
+let jugando = false;
+function mostrar(id) {
+  jugando = false;
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+  $("juego").classList.remove("activa");
+  $(id).scrollTop = 0;
+  actualizarTextos();
+}
+function verJuego() {
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+  $("juego").classList.add("activa");
+  ajustar();
+  jugando = true;
+}
+function actualizarTextos() {
+  $("btnSonido").textContent = sonido ? "🔊 Sonido: SÍ" : "🔇 Sonido: NO";
+  document.querySelectorAll("[data-dif]").forEach(b => b.classList.toggle("elegido", b.dataset.dif === dificultad));
+  $("record").innerHTML = "<b>🏅 Récord: " + record + "</b>";
+}
+
+/* ---------- Juego ---------- */
+let alto = 700, pato, cosas, puntos, vidas, reloj, invencible, tiempo = 0;
+
+function ajustar() {
+  const r = lienzo.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const dpr = window.devicePixelRatio || 1;
+  lienzo.width = r.width * dpr;
+  lienzo.height = r.height * dpr;
+  const escala = lienzo.width / ANCHO;
+  ctx.setTransform(escala, 0, 0, escala, 0, 0);
+  const nuevoAlto = lienzo.height / escala;
+  if (pato) {
+    pato.y *= nuevoAlto / alto; pato.dy *= nuevoAlto / alto;
+    cosas.forEach(c => c.y *= nuevoAlto / alto);
+  }
+  alto = nuevoAlto;
+  if (pato) dibujar();
+}
+function nuevaPartida() {
+  pato = null;
+  verJuego();
+  pato = { x: ANCHO / 2, y: alto * .75, dx: ANCHO / 2, dy: alto * .75, mira: 1 };
+  cosas = []; puntos = 0; vidas = NIVELES[dificultad].vidas; reloj = .5; invencible = 0;
+  marcador();
+  sonidos.cuac();
+}
+function marcador() {
+  $("marcador").innerHTML = "⭐ " + puntos + "/" + META + "<br>❤️ " + vidas;
+}
+function crearCosa() {
+  const mala = Math.random() < NIVELES[dificultad].basura;
+  const lista = mala ? ["🥫", "🛞", "🥾"] : ["🌽", "🌿", "🐛"];
+  cosas.push({ x: 30 + Math.random() * (ANCHO - 60), y: -30, mala, icono: lista[Math.floor(Math.random() * 3)] });
+}
+function terminar(gano) {
+  if (puntos > record) { record = puntos; guardar("capi_record", record); }
+  $("finTitulo").textContent = gano ? "🏆 ¡Ganaste!" : "💦 ¡Fin del juego!";
+  $("finTexto").textContent = (gano ? "¡Capi está feliz y con la panza llena! " : "Capi necesita otra oportunidad. ") + "Puntos: " + puntos;
+  mostrar("final");
+  gano ? sonidos.ganar() : sonidos.perder();
+}
+function actualizar(dt) {
+  const n = NIVELES[dificultad];
+  const vx = pato.dx - pato.x, vy = pato.dy - pato.y, dist = Math.hypot(vx, vy);
+  if (dist > 1) {
+    const paso = Math.min(dist, 330 * dt);
+    pato.x += vx / dist * paso;
+    pato.y += vy / dist * paso;
+    if (Math.abs(vx) > 4) pato.mira = Math.sign(vx);
+  }
+  reloj -= dt;
+  if (reloj <= 0) { crearCosa(); reloj = n.cada; }
+  invencible = Math.max(0, invencible - dt);
+
+  for (let i = cosas.length - 1; i >= 0; i--) {
+    const c = cosas[i];
+    c.y += alto * n.velocidad * dt;
+    if (c.y > alto + 40) { cosas.splice(i, 1); continue; }
+    if (Math.hypot(c.x - pato.x, c.y - pato.y) < 46) {
+      if (!c.mala) {
+        cosas.splice(i, 1); puntos++; sonidos.comer(); marcador();
+        if (puntos >= META) return terminar(true);
+      } else if (!invencible) {
+        cosas.splice(i, 1); vidas--; invencible = 1.2; sonidos.golpe(); marcador();
+        if (vidas <= 0) return terminar(false);
+      }
+    }
+  }
+}
+function ovalo(x, y, rx, ry, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+}
+function triangulo(a, b, c, d, e, f, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.fill();
+}
+function dibujarPato() {
+  ctx.save();
+  ctx.translate(pato.x, pato.y + Math.sin(tiempo * 4) * 2);
+  ctx.scale(pato.mira, 1);
+  if (invencible && Math.floor(tiempo * 10) % 2) ctx.globalAlpha = .35;
+  ovalo(0, 22, 44, 11, "rgba(0,60,90,.25)");
+  triangulo(-28, 0, -46, -17, -14, -7, "#fff");
+  ovalo(-3, 7, 34, 20, "#fff");
+  ovalo(-8, 7, 18, 11, "#e1ebf0");
+  ovalo(17, -18, 18, 18, "#fff");
+  triangulo(31, -20, 53, -13, 31, -8, "#ff9f1c");
+  ovalo(23, -21, 3, 3, "#222");
+  ovalo(14, -37, 14, 8, "#fff");
+  ctx.fillStyle = "#123a63"; ctx.fillRect(0, -36, 30, 6);
+  ovalo(15, -40, 3, 3, "#ffd23f");
+  ctx.restore();
+}
+function dibujar() {
+  const agua = ctx.createLinearGradient(0, 0, 0, alto);
+  agua.addColorStop(0, "#7fd6f2"); agua.addColorStop(1, "#16789f");
+  ctx.fillStyle = agua; ctx.fillRect(0, 0, ANCHO, alto);
+
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const x = (i * 137) % ANCHO, y = (i * 83 + tiempo * 40) % (alto + 20) - 10;
+    ctx.beginPath(); ctx.arc(x, y, 16, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
+  }
+  ctx.font = "36px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  cosas.forEach(c => {
+    ovalo(c.x, c.y, 25, 25, c.mala ? "rgba(190,40,40,.55)" : "rgba(255,255,255,.65)");
+    ctx.fillStyle = "#000"; ctx.fillText(c.icono, c.x, c.y + 2);
+  });
+  dibujarPato();
+}
+
+let antes = 0;
+function bucle(ahora) {
+  const dt = Math.min(.05, (ahora - antes) / 1000 || 0);
+  antes = ahora;
+  if (jugando) {
+    tiempo += dt;
+    actualizar(dt);
+    if (jugando) dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+/* ---------- Controles ---------- */
+function apuntar(e) {
+  if (!jugando) return;
+  const r = lienzo.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * ANCHO;
+  const y = (e.clientY - r.top) / r.height * alto;
+  pato.dx = Math.max(45, Math.min(ANCHO - 45, x));
+  pato.dy = Math.max(130, Math.min(alto - 40, y));
+}
+lienzo.addEventListener("pointerdown", e => { activarAudio(); lienzo.setPointerCapture(e.pointerId); apuntar(e); sonidos.cuac(); });
+lienzo.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") apuntar(e); });
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  activarAudio();
+  if (b.id === "btnSonido") { sonido = !sonido; guardar("capi_sonido", sonido ? "si" : "no"); actualizarTextos(); }
+  if (b.dataset.dif) { dificultad = b.dataset.dif; guardar("capi_dif", dificultad); actualizarTextos(); }
+  sonidos.boton();
+  if (b.dataset.ir) mostrar(b.dataset.ir);
+  switch (b.dataset.accion) {
+    case "jugar":  nuevaPartida(); break;
+    case "borrar": record = 0; guardar("capi_record", 0); nuevaPartida(); break;
+    case "pausa":  mostrar("pausa"); break;
+    case "seguir": verJuego(); break;
+    case "menu":   mostrar("menu"); break;
+  }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && jugando) mostrar("pausa"); });
+window.addEventListener("resize", () => { if ($("juego").classList.contains("activa")) ajustar(); });
+
+actualizarTextos();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>
