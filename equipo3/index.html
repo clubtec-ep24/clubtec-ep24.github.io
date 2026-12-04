@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Capi, el pato capitán</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="apple-touch-icon" href="icono-192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; background: #0b4f6c; font-family: "Trebuchet MS", Verdana, sans-serif; }
@@ -56,6 +59,8 @@
     <button data-ir="config">⚙️ Configuración</button>
     <button data-ir="reiniciar">🔄 Empezar de nuevo</button>
     <button data-ir="creditos">⭐ Créditos</button>
+    <button id="instalar">📲 Instalar en el celular</button>
+    <p id="ayudaInstalar" aria-live="polite"></p>
     <p id="record"></p>
   </section>
 
@@ -358,6 +363,22 @@ window.addEventListener("resize", () => { if ($("juego").classList.contains("act
 
 actualizarTextos();
 requestAnimationFrame(bucle);
+</script>
+<script>
+(function(){
+  const b=document.getElementById("instalar"), t=document.getElementById("ayudaInstalar");
+  let aviso=null;
+  if(matchMedia("(display-mode: standalone)").matches || navigator.standalone) b.hidden=true;
+  if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); aviso=e; });
+  addEventListener("appinstalled",()=>{ b.hidden=true; t.textContent=""; });
+  b.onclick=async()=>{
+    if(aviso){ aviso.prompt(); await aviso.userChoice; aviso=null; return; }
+    t.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? "En Safari: tocá Compartir y después «Agregar a inicio»."
+      : "Abrí el menú del navegador (⋮) y tocá «Instalar app» o «Agregar a pantalla principal».";
+  };
+})();
 </script>
 </body>
 </html>
