@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fabricando monstruos de la deep web - EP N°24 Chasicó</title>
+<style>
+  :root {
+    --bg-dark: #0d1612;
+    --bg-panel: #15241e;
+    --bg-card: #1d332a;
+    --neon-green: #39ff14;
+    --neon-cyan: #00f3ff;
+    --neon-pink: #ff2a85;
+    --neon-yellow: #ffe600;
+    --misiones-red: #c84b31;
+    --misiones-earth: #8e321e;
+    --text-main: #f0fdf4;
+    --text-muted: #94b8a8;
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow: hidden;
+  }
+
+  /* Contenedor principal mobile-first centrado */
+  #app {
+    width: 100%;
+    height: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 15%, #1d3b2c 0%, #0b1410 75%);
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+
+  /* Fondo decorativo selva + laboratorio */
+  .jungle-bg-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image: 
+      radial-gradient(circle at 15% 20%, var(--neon-green) 2px, transparent 3px),
+      radial-gradient(circle at 85% 30%, var(--neon-cyan) 2px, transparent 3px),
+      linear-gradient(0deg, var(--misiones-earth) 0%, transparent 18%);
+    background-size: 60px 60px, 80px 80px, 100% 100%;
+    z-index: 0;
+  }
+
+  /* Barra superior común */
+  .top-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(13, 22, 18, 0.9);
+    border-bottom: 2px solid rgba(57, 255, 20, 0.25);
+    backdrop-filter: blur(6px);
+    min-height: 58px;
+  }
+
+  .top-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--neon-green);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+  }
+
+  /* Botones táctiles grandes */
+  .btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #39ff14, #16a34a);
+    color: #051b09;
+    box-shadow: 0 5px 0 #0f6b30, 0 8px 20px rgba(57, 255, 20, 0.35);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #00f3ff, #0284c7);
+    color: #041824;
+    box-shadow: 0 5px 0 #035380, 0 8px 18px rgba(0, 243, 255, 0.25);
+  }
+
+  .btn-accent {
+    background: linear-gradient(135deg, #ff2a85, #be123c);
+    color: #ffffff;
+    box-shadow: 0 5px 0 #881337, 0 8px 18px rgba(255, 42, 133, 0.3);
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, #ffe600, #d97706);
+    color: #1f1300;
+    box-shadow: 0 5px 0 #92400e, 0 8px 18px rgba(255, 230, 0, 0.25);
+  }
+
+  .btn-menu-back {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    border-radius: 12px;
+    background: #243b31;
+    color: #e2f5ec;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    box-shadow: 0 3px 0 #12201a;
+  }
+
+  /* Pantallas */
+  .screen {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* MENÚ PRINCIPAL */
+  .hero-box {
+    text-align: center;
+    padding: 14px 10px 18px;
+    background: linear-gradient(180deg, rgba(29, 51, 42, 0.85), rgba(21, 36, 30, 0.95));
+    border: 2px solid rgba(57, 255, 20, 0.35);
+    border-radius: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .badge-misiones {
+    display: inline-block;
+    background: var(--misiones-red);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+    letter-spacing: 0.8px;
+    box-shadow: 0 2px 8px rgba(200, 75, 49, 0.5);
+  }
+
+  .game-title {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 900;
+    background: linear-gradient(90deg, #39ff14, #00f3ff, #ffe600);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .school-tag {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .menu-buttons .btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.15rem;
+  }
+
+  /* TALLER DE FABRICACIÓN */
+  .lab-stage {
+    position: relative;
+    width: 100%;
+    height: 215px;
+    background: linear-gradient(180deg, #0d261c 0%, #163d2c 72%, #a63c24 72%, #7c2815 100%);
+    border-radius: 20px;
+    border: 2px solid var(--neon-cyan);
+    box-shadow: inset 0 0 25px rgba(0, 243, 255, 0.2);
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-bottom: 12px;
+  }
+
+  #previewCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .name-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .name-input {
+    flex: 1;
+    background: var(--bg-card);
+    border: 2px solid rgba(0, 243, 255, 0.4);
+    border-radius: 14px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .name-input:focus {
+    border-color: var(--neon-green);
+  }
+
+  .btn-dice {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 2px solid var(--neon-yellow);
+    color: var(--neon-yellow);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  /* Pestañas de partes */
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 9px 4px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .tab-btn.active {
+    background: rgba(57, 255, 20, 0.18);
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .option-card {
+    background: var(--bg-card);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.12s;
+  }
+
+  .option-card.selected {
+    border-color: var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.16);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+  }
+
+  .color-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    flex-shrink: 0;
+  }
+
+  /* PANTALLA DE JUEGO (RUNNER) */
+  #gameScreen {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .game-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: linear-gradient(180deg, rgba(10,18,14,0.88) 0%, rgba(10,18,14,0) 100%);
+    pointer-events: none;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-row > * {
+    pointer-events: auto;
+  }
+
+  .lives-box {
+    display: flex;
+    gap: 4px;
+    font-size: 1.25rem;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+
+  .level-pill {
+    background: var(--misiones-red);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-yellow));
+    transition: width 0.1s linear;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Controles táctiles inferiores en carrera */
+  .game-controls {
+    position: absolute;
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .control-btn {
+    height: 76px;
+    border-radius: 22px;
+    border: 3px solid rgba(255,255,255,0.35);
+    font-size: 1.15rem;
+    font-weight: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  }
+
+  .control-btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn-jump {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.9), rgba(2, 132, 199, 0.92));
+    color: #031520;
+  }
+
+  .btn-power {
+    background: linear-gradient(135deg, rgba(255, 42, 133, 0.92), rgba(190, 18, 60, 0.95));
+    color: #fff;
+  }
+
+  .btn-power.disabled {
+    opacity: 0.55;
+    filter: grayscale(0.7);
+  }
+
+  .power-bar-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: rgba(0,0,0,0.45);
+  }
+
+  .power-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--neon-yellow);
+    transition: width 0.1s linear;
+  }
+
+  /* OVERLAYS DE NIVEL / FIN */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(7, 13, 10, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-panel);
+    border: 2px solid var(--neon-green);
+    border-radius: 24px;
+    padding: 24px 18px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+  }
+
+  .modal-card h2 {
+    font-size: 1.6rem;
+    color: var(--neon-green);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .modal-card p {
+    color: var(--text-main);
+    font-size: 1rem;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ÁLBUM */
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .album-card {
+    background: var(--bg-card);
+    border: 2px solid rgba(57, 255, 20, 0.3);
+    border-radius: 18px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .album-thumb {
+    width: 100%;
+    height: 110px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #102a1f 75%, #963620 75%);
+    margin-bottom: 8px;
+  }
+
+  .album-name {
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: var(--neon-yellow);
+    margin-bottom: 4px;
+  }
+
+  .album-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  /* TARJETAS INFORMATIVAS (CÓMO JUGAR, CONFIG, CRÉDITOS) */
+  .info-card {
+    background: var(--bg-card);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .info-card h3 {
+    color: var(--neon-cyan);
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .info-card p, .info-card li {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #e2f5ec;
+  }
+
+  .info-card ul {
+    padding-left: 18px;
+  }
+
+  .diff-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .diff-btn {
+    padding: 12px 6px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: var(--bg-panel);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .diff-btn.active {
+    border-color: var(--neon-green);
+    background: rgba(57, 255, 20, 0.2);
+    color: var(--neon-green);
+  }
+
+  .credits-highlight {
+    text-align: center;
+    border: 2px solid var(--neon-yellow);
+    background: linear-gradient(180deg, rgba(29,51,42,0.95), rgba(18,32,26,0.98));
+  }
+
+  .credits-names {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--neon-green);
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="jungle-bg-pattern"></div>
+
+  <!-- ================= PANTALLA 1: MENÚ PRINCIPAL ================= -->
+  <section id="menuScreen" class="screen active">
+    <div class="hero-box">
+      <span class="badge-misiones">🌿 LABORATORIO SECRETO EN MISIONES 🇦🇷</span>
+      <h1 class="game-title">Fabricando monstruos de la deep web</h1>
+      <p class="school-tag">Escuela Primaria N°24 de Chasicó • Club de Tecnología</p>
+      <canvas id="menuMascotCanvas" width="260" height="115" style="margin: 8px auto 0; display:block;"></canvas>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="btn btn-primary" onclick="goToScreen('builderScreen')">🧪 JUGAR (FABRICAR)</button>
+      <button class="btn btn-warning" onclick="goToScreen('albumScreen')">📖 ÁLBUM DE MONSTRUOS</button>
+      <button class="btn btn-secondary" onclick="goToScreen('howScreen')">❓ CÓMO SE JUEGA</button>
+      <button class="btn btn-secondary" style="background: linear-gradient(135deg, #a855f7, #6b21a8); color:#fff; box-shadow: 0 5px 0 #4c1d95;" onclick="goToScreen('configScreen')">⚙️ CONFIGURACIÓN</button>
+      <button class="btn btn-accent" onclick="goToScreen('creditsScreen')">🏆 CRÉDITOS</button>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 2: TALLER DE FABRICACIÓN ================= -->
+  <section id="builderScreen" class="screen" style="padding-top: 0;">
+    <div class="top-bar" style="margin: 0 -16px 10px;">
+      <span class="top-title">🧬 Laboratorio Misiones</span>
+      <button class="btn btn-menu-back" onclick="goToScreen('menuScreen')">🏠 Menú</button>
+    </div>
+
+    <div class="lab-stage">
+      <canvas id="previewCanvas"></canvas>
+    </div>
+
+    <div class="name-row">
+      <input type="text" id="monsterNameInput" class="name-input" maxlength="22" placeholder="Nombre del monstruo..." value="Misionerito X-99">
+      <button class="btn-dice" title="Nombre aleatorio" onclick="randomizeName()">🎲</button>
+    </div>
+
+    <div class="tabs-bar" id="builderTabs">
+      <button class="tab-btn active" data-tab="color" onclick="selectBuilderTab('color')">🎨 COLOR</button>
+      <button class="tab-btn" data-tab="head" onclick="selectBuilderTab('head')">👽 CABEZA</button>
+      <button class="tab-btn" data-tab="body" onclick="selectBuilderTab('body')">🦠 CUERPO</button>
+      <button class="tab-btn" data-tab="legs" onclick="selectBuilderTab('legs')">🦵 PATAS</button>
+      <button class="tab-btn" data-tab="acc" onclick="selectBuilderTab('acc')"> horns/ACC</button>
+      <button class="tab-btn" data-tab="power" onclick="selectBuilderTab('power')">⚡ PODER</button>
+    </div>
+
+    <div id="optionsContainer" class="options-grid"></div>
+
+    <div style="margin-top: auto; padding-top: 6px;">
+      <button class="btn btn-primary" style="width: 100%; font-size: 1.15rem;" onclick="saveAndStartRace()">🚀 ¡GUARDAR Y CORRER!</button>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 3: CARRERA DE OBSTÁCULOS ================= -->
+  <section id="gameScreen" class="screen">
+    <div class="game-hud">
+      <div class="hud-row">
+        <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
+        <div class="level-pill" id="levelDisplay">NIVEL 1/3 • TIERRA COLORADA</div>
+        <button class="btn btn-menu-back" onclick="exitGameToMenu()">🏠 Menú</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="levelProgressFill"></div>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="game-controls">
+      <button class="control-btn btn-jump" id="btnJump">
+        <span>⬆️ SALTAR</span>
+        <span style="font-size:0.72rem; opacity:0.85;">(Doble salto)</span>
+      </button>
+      <button class="control-btn btn-power" id="btnPower">
+        <span id="powerBtnLabel">🔥 USAR PODER</span>
+        <span id="powerBtnSub" style="font-size:0.72rem; opacity:0.9;">¡LISTO!</span>
+        <div class="power-bar-bg">
+          <div class="power-bar-fill" id="powerChargeFill"></div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Modal entre niveles / victoria / derrota -->
+    <div id="gameModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2 id="modalTitle">¡NIVEL SUPERADO!</h2>
+        <p id="modalText">Tu monstruo atravesó la selva misionera.</p>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 4: ÁLBUM ================= -->
+  <section id="albumScreen" class="screen" style="padding-top: 0;">
+    <div class="top-bar" style="margin: 0 -16px 12px;">
+      <span class="top-title">📖 Álbum Deep Web</span>
+      <button class="btn btn-menu-back" onclick="goToScreen('menuScreen')">🏠 Menú</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+      Tus criaturas fabricadas en Misiones quedan guardadas aquí. ¡Podés volver a correr con cualquiera!
+    </p>
+    <div id="albumList" class="album-grid"></div>
+  </section>
+
+  <!-- ================= PANTALLA 5: CÓMO SE JUEGA ================= -->
+  <section id="howScreen" class="screen" style="padding-top: 0;">
+    <div class="top-bar" style="margin: 0 -16px 12px;">
+      <span class="top-title">❓ Cómo se juega</span>
+      <button class="btn btn-menu-back" onclick="goToScreen('menuScreen')">🏠 Menú</button>
+    </div>
+
+    <div class="info-card">
+      <h3>1. 🧪 Armá tu Monstruo en Misiones</h3>
+      <p>Elegí su <strong>color</strong> (rojo, verde, azul o amarillo), <strong>cabeza</strong>, <strong>cuerpo</strong>, <strong>patas</strong> (como piernas largas), <strong>accesorios</strong> (cuernos, orejas de gato, cuatro brazos) y su <strong>poder especial</strong>.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>2. 🏃‍♂️ Esquivá los Obstáculos</h3>
+      <p>Corré por 3 niveles en la provincia de Misiones esquivando:</p>
+      <ul>
+        <li>🚚 <strong>Camiones</strong> de carga misioneros.</li>
+        <li>👚 <strong>Señoras colgando ropa</strong> en la soga.</li>
+        <li>🏪 <strong>Tiendas</strong> y puestos callejeros.</li>
+        <li>🗑️ <strong>Basura</strong> y tachos en el camino.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>3. ⚡ Controles Táctiles y Teclado</h3>
+      <p>Tocá <strong>SALTAR</strong> (o barra Espaciadora / Flecha Arriba) para saltar y hacer doble salto. Tocá <strong>USAR PODER</strong> (o tecla X / Enter) para escupir fuego, controlar el viento, usar telequinesis o ¡convertirte en el <strong>Rayo McQueen</strong>!</p>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 6: CONFIGURACIÓN ================= -->
+  <section id="configScreen" class="screen" style="padding-top: 0;">
+    <div class="top-bar" style="margin: 0 -16px 12px;">
+      <span class="top-title">⚙️ Configuración</span>
+      <button class="btn btn-menu-back" onclick="goToScreen('menuScreen')">🏠 Menú</button>
+    </div>
+
+    <div class="info-card">
+      <h3>🔊 Efectos de Sonido (Web Audio)</h3>
+      <p style="margin-bottom:12px;">Activá o desactivá los sonidos sintetizados del laboratorio y la carrera.</p>
+      <button id="soundToggleBtn" class="btn btn-primary" style="width:100%;" onclick="toggleSound()">🔊 SONIDO: ACTIVADO</button>
+    </div>
+
+    <div class="info-card">
+      <h3>🎚️ Dificultad de la Carrera</h3>
+      <p>Elegí qué tan rápido aparecen los obstáculos en Misiones:</p>
+      <div class="diff-group">
+        <button class="diff-btn" data-diff="easy" onclick="setDifficulty('easy')">FÁCIL</button>
+        <button class="diff-btn active" data-diff="normal" onclick="setDifficulty('normal')">NORMAL</button>
+        <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">DIFÍCIL</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 7: CRÉDITOS ================= -->
+  <section id="creditsScreen" class="screen" style="padding-top: 0;">
+    <div class="top-bar" style="margin: 0 -16px 12px;">
+      <span class="top-title">🏆 Créditos</span>
+      <button class="btn btn-menu-back" onclick="goToScreen('menuScreen')">🏠 Menú</button>
+    </div>
+
+    <div class="info-card credits-highlight">
+      <div style="font-size:2.4rem; margin-bottom:6px;">🏫🤖🌿</div>
+      <h2 style="color:var(--neon-yellow); font-size:1.3rem; margin-bottom:6px;">Escuela Primaria N°24 de Chasicó</h2>
+      <p style="font-weight:800; color:var(--neon-cyan); font-size:1.05rem; margin-bottom:14px;">Club de Tecnología</p>
+
+      <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:14px; margin-bottom:14px;">
+        <p style="font-size:0.85rem; color:var(--text-muted);">Docente a cargo:</p>
+        <p style="font-size:1.1rem; font-weight:800; color:#fff;">Prof. Cristian Elizalde</p>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.3); padding:14px; border-radius:14px;">
+        <p style="font-size:0.85rem; color:var(--text-muted);">Creado por:</p>
+        <p class="credits-names">Thiago, Eloy, Bianca y Victoria</p>
+      </div>
+    </div>
+
+    <div class="info-card" style="text-align:center;">
+      <p style="font-size:0.85rem; color:var(--text-muted);">
+        Hecho con creatividad, código puro y gráficos vectoriales desde Chasicó hacia la selva de Misiones.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ==========================================================================
+   1. SISTEMA DE SONIDO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+   ========================================================================== */
+const SoundFX = {
+  ctx: null,
+  enabled: true,
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+
+  playTone(freq, type, duration, vol = 0.18, slideTo = null) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+    }
+
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+
+  click() {
+    this.playTone(520, 'sine', 0.08, 0.14, 780);
+  },
+
+  assemble() {
+    this.playTone(260, 'triangle', 0.12, 0.18, 520);
+    setTimeout(() => this.playTone(580, 'sine', 0.12, 0.15, 840), 70);
+  },
+
+  jump(isDouble = false) {
+    if (isDouble) {
+      this.playTone(440, 'sine', 0.18, 0.18, 880);
+    } else {
+      this.playTone(240, 'square', 0.16, 0.12, 540);
+    }
+  },
+
+  hit() {
+    this.playTone(150, 'sawtooth', 0.32, 0.25, 45);
+  },
+
+  power(type) {
+    if (!this.enabled) return;
+    this.init();
+    if (type === 'fire') {
+      this.playTone(180, 'sawtooth', 0.45, 0.22, 65);
+      setTimeout(() => this.playTone(240, 'square', 0.3, 0.15, 90), 80);
+    } else if (type === 'wind') {
+      this.playTone(320, 'sine', 0.5, 0.2, 760);
+    } else if (type === 'telekinesis') {
+      this.playTone(620, 'sine', 0.45, 0.18, 980);
+      setTimeout(() => this.playTone(880, 'triangle', 0.35, 0.15, 440), 100);
+    } else if (type === 'mcqueen') {
+      // Sonido motor de carrera ¡Kachow!
+      this.playTone(110, 'sawtooth', 0.55, 0.24, 420);
+      setTimeout(() => this.playTone(520, 'square', 0.22, 0.18, 880), 220);
+    }
+  },
+
+  win() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 'triangle', 0.22, 0.2), i * 110);
+    });
+  },
+
+  lose() {
+    const notes = [330, 293.66, 261.63, 196];
+    notes.forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 'sawtooth', 0.24, 0.18), i * 140);
+    });
+  }
+};
+
+/* ==========================================================================
+   2. DATOS DEL TALLER DE MONSTRUOS Y ESTADO GLOBAL
+   ========================================================================== */
+const COLORS = [
+  { id: 'red', name: 'Rojo Intenso', main: '#ef4444', dark: '#991b1b', light: '#fca5a5' },
+  { id: 'green', name: 'Verde Tóxico', main: '#22c55e', dark: '#166534', light: '#86efac' },
+  { id: 'blue', name: 'Azul Deep Web', main: '#3b82f6', dark: '#1e40af', light: '#93c5fd' },
+  { id: 'yellow', name: 'Amarillo Rayo', main: '#eab308', dark: '#854d0e', light: '#fef08a' }
+];
+
+const HEADS = [
+  { id: 'cyclops', name: 'Cíclope Hacker', icon: '👁️' },
+  { id: 'alien', name: 'Alienígena Misionero', icon: '👽' },
+  { id: 'skull', name: 'Calavera Cibernética', icon: '💀' },
+  { id: 'furry', name: 'Bestia Peluda', icon: '🦁' }
+];
+
+const BODIES = [
+  { id: 'bulky', name: 'Cuerpo Robusto', icon: '🦍' },
+  { id: 'slime', name: 'Gelatina Mutante', icon: '🦠' },
+  { id: 'mecha', name: 'Chasis Robótico', icon: '🤖' },
+  { id: 'spiky', name: 'Coraza con Púas', icon: '🦔' }
+];
+
+const LEGS = [
+  { id: 'long', name: 'Piernas Largas', icon: '🦩' },
+  { id: 'tentacles', name: 'Tentáculos', icon: '🐙' },
+  { id: 'wheels', name: 'Ruedas Turbo', icon: '🛞' },
+  { id: 'beast', name: 'Patas de Bestia', icon: '🦖' }
+];
+
+const ACCESSORIES = [
+  { id: 'horns', name: 'Cuernos', icon: '😈' },
+  { id: 'catears', name: 'Orejas de Gato', icon: '🐱' },
+  { id: 'fourarms', name: 'Cuatro Brazos', icon: '💪' },
+  { id: 'antennas', name: 'Antenas Deep Web', icon: '📡' }
+];
+
+const POWERS = [
+  { id: 'fire', name: 'Escupir Fuego', icon: '🔥', desc: 'Quema obstáculos' },
+  { id: 'wind', name: 'Controlar el Viento', icon: '🌪️', desc: 'Vuela y barre todo' },
+  { id: 'telekinesis', name: 'Telequinesis', icon: '🔮', desc: 'Destruye con la mente' },
+  { id: 'mcqueen', name: 'Rayo McQueen', icon: '🏎️', desc: '¡Kachow! Arrasa veloz' }
+];
+
+const RANDOM_NAMES = [
+  'Yaguareté Glitch', 'Pombero.exe', 'Carayá Ciborg', 'Curupí Turbo',
+  'Chasicó Bot', 'Misiones 404', 'Tatú Neón', 'Coatí Hacker',
+  'Monster Mate', 'Rayo Selvático', 'Byte Colorada', 'Gato DeepWeb'
+];
+
+let currentMonster = {
+  id: Date.now(),
+  name: 'Misionerito X-99',
+  color: 'green',
+  head: 'cyclops',
+  body: 'bulky',
+  legs: 'long',
+  acc: 'horns',
+  power: 'fire',
+  maxLevel: 0
+};
+
+let activeBuilderTab = 'color';
+let difficulty = 'normal';
+let albumMonsters = [];
+
+// Cargar álbum desde localStorage
+function loadAlbum() {
+  try {
+    const raw = localStorage.getItem('dw_monsters_album_ep24');
+    if (raw) albumMonsters = JSON.parse(raw);
+  } catch (e) {
+    albumMonsters = [];
+  }
+}
+
+function saveAlbum() {
+  try {
+    localStorage.setItem('dw_monsters_album_ep24', JSON.stringify(albumMonsters));
+  } catch (e) {}
+}
+
+/* ==========================================================================
+   3. MOTOR DE DIBUJO VECTORIAL DEL MONSTRUO (CANVAS PROCEDURAL)
+   ========================================================================== */
+function getColorObj(colorId) {
+  return COLORS.find(c => c.id === colorId) || COLORS[1];
+}
+
+function drawMonster(ctx, monster, x, y, scale = 1, animTime = 0, options = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  // MODO TRANSFORMACIÓN: ¡RAYO MCQUEEN!
+  if (options.isMcQueen) {
+    drawMcQueenCar(ctx, animTime);
+    ctx.restore();
+    return;
+  }
+
+  const col = getColorObj(monster.color);
+  const bounce = Math.sin(animTime * 8) * 3;
+  const legSwing = Math.sin(animTime * 10) * 10;
+
+  // Aura de poder activa
+  if (options.activePower) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, -45, 62 + Math.sin(animTime * 20) * 5, 0, Math.PI * 2);
+    if (options.activePower === 'fire') ctx.fillStyle = 'rgba(255, 100, 0, 0.28)';
+    else if (options.activePower === 'wind') ctx.fillStyle = 'rgba(0, 243, 255, 0.28)';
+    else if (options.activePower === 'telekinesis') ctx.fillStyle = 'rgba(192, 38, 211, 0.32)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- 1. PATAS ---
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#111';
+  if (monster.legs === 'long') {
+    // Piernas largas articuladas
+    ctx.strokeStyle = col.dark;
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    // Pierna trasera
+    ctx.beginPath();
+    ctx.moveTo(-10, -32 + bounce);
+    ctx.lineTo(-16 - legSwing * 0.6, -15);
+    ctx.lineTo(-10 - legSwing, 0);
+    ctx.stroke();
+    // Pierna delantera
+    ctx.strokeStyle = col.main;
+    ctx.beginPath();
+    ctx.moveTo(10, -32 + bounce);
+    ctx.lineTo(16 + legSwing * 0.6, -15);
+    ctx.lineTo(12 + legSwing, 0);
+    ctx.stroke();
+    // Zapatillas
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-18 - legSwing, -5, 14, 6);
+    ctx.fillRect(6 + legSwing, -5, 14, 6);
+  } else if (monster.legs === 'tentacles') {
+    for (let i = -2; i <= 2; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? col.main : col.dark;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(i * 8, -24 + bounce);
+      ctx.quadraticCurveTo(i * 12 + Math.sin(animTime * 9 + i) * 8, -10, i * 14 - legSwing * 0.4, 0);
+      ctx.stroke();
+    }
+  } else if (monster.legs === 'wheels') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-16, -24 + bounce, 32, 12);
+    [-12, 12].forEach(wx => {
+      ctx.beginPath();
+      ctx.arc(wx, -8, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+    });
+  } else {
+    // Patas de bestia
+    ctx.fillStyle = col.dark;
+    ctx.beginPath();
+    ctx.roundRect(-18 - legSwing * 0.5, -24 + bounce, 14, 24, 6);
+    ctx.fill();
+    ctx.fillStyle = col.main;
+    ctx.beginPath();
+    ctx.roundRect(4 + legSwing * 0.5, -24 + bounce, 14, 24, 6);
+    ctx.fill();
+  }
+
+  const bodyY = monster.legs === 'long' ? -52 + bounce : -44 + bounce;
+
+  // --- 2. BRAZOS / ACCESORIO "CUATRO BRAZOS" ---
+  const drawArm = (side, yOffset, angleExtra = 0) => {
+    ctx.save();
+    ctx.translate(side * 22, bodyY + yOffset);
+    ctx.rotate(side * (0.4 + Math.sin(animTime * 8) * 0.25 + angleExtra));
+    ctx.fillStyle = col.dark;
+    ctx.beginPath();
+    ctx.roundRect(-5, 0, 10, 24, 5);
+    ctx.fill();
+    ctx.fillStyle = col.light;
+    ctx.beginPath();
+    ctx.arc(0, 25, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawArm(-1, -4, 0);
+  drawArm(1, -4, 0);
+  if (monster.acc === 'fourarms') {
+    drawArm(-1, 10, 0.45);
+    drawArm(1, 10, 0.45);
+  }
+
+  // --- 3. CUERPO ---
+  ctx.fillStyle = col.main;
+  ctx.strokeStyle = col.dark;
+  ctx.lineWidth = 3;
+
+  if (monster.body === 'bulky') {
+    ctx.beginPath();
+    ctx.roundRect(-25, bodyY - 18, 50, 42, 16);
+    ctx.fill();
+    ctx.stroke();
+    // Panza clara
+    ctx.fillStyle = col.light;
+    ctx.beginPath();
+    ctx.ellipse(0, bodyY + 5, 14, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (monster.body === 'slime') {
+    ctx.beginPath();
+    ctx.moveTo(-26, bodyY + 22);
+    ctx.quadraticCurveTo(-28, bodyY - 22, 0, bodyY - 22);
+    ctx.quadraticCurveTo(28, bodyY - 22, 26, bodyY + 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (monster.body === 'mecha') {
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.roundRect(-23, bodyY - 18, 46, 40, 6);
+    ctx.fill();
+    ctx.strokeStyle = col.main;
+    ctx.stroke();
+    // Núcleo neón
+    ctx.fillStyle = col.main;
+    ctx.fillRect(-12, bodyY - 8, 24, 14);
+  } else {
+    // Coraza con púas
+    ctx.beginPath();
+    ctx.roundRect(-24, bodyY - 18, 48, 40, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    [-16, 0, 16].forEach(px => {
+      ctx.beginPath();
+      ctx.moveTo(px - 5, bodyY - 4);
+      ctx.lineTo(px, bodyY - 14);
+      ctx.lineTo(px + 5, bodyY - 4);
+      ctx.fill();
+    });
+  }
+
+  // --- 4. CABEZA ---
+  const headY = bodyY - 34;
+  ctx.fillStyle = col.main;
+  ctx.strokeStyle = col.dark;
+  ctx.lineWidth = 3;
+
+  if (monster.head === 'cyclops') {
+    ctx.beginPath();
+    ctx.arc(0, headY, 21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Gran ojo único
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(4, headY - 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(6, headY - 2, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (monster.head === 'alien') {
+    ctx.beginPath();
+    ctx.ellipse(0, headY, 22, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Dos ojos negros almendrados
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.ellipse(-6, headY - 2, 5, 8, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(9, headY - 2, 5, 8, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (monster.head === 'skull') {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.roundRect(-18, headY - 18, 36, 32, 10);
+    ctx.fill();
+    ctx.strokeStyle = col.main;
+    ctx.stroke();
+    ctx.fillStyle = col.main;
+    ctx.beginPath();
+    ctx.arc(-6, headY - 3, 5, 0, Math.PI * 2);
+    ctx.arc(8, headY - 3, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Bestia peluda
+    ctx.beginPath();
+    ctx.arc(0, headY, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(-6, headY - 3, 4, 0, Math.PI * 2);
+    ctx.arc(8, headY - 3, 4, 0, Math.PI * 2);
+    ctx.fill();
+    // Colmillos
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(-4, headY + 9); ctx.lineTo(-1, headY + 15); ctx.lineTo(2, headY + 9);
+    ctx.moveTo(6, headY + 9); ctx.lineTo(9, headY + 15); ctx.lineTo(12, headY + 9);
+    ctx.fill();
+  }
+
+  // --- 5. ACCESORIOS EN CABEZA (CUERNOS, OREJAS DE GATO, ANTENAS) ---
+  if (monster.acc === 'horns') {
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    // Cuerno izquierdo y derecho
+    ctx.beginPath();
+    ctx.moveTo(-12, headY - 15);
+    ctx.quadraticCurveTo(-22, headY - 34, -8, headY - 36);
+    ctx.quadraticCurveTo(-12, headY - 24, -5, headY - 17);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(10, headY - 15);
+    ctx.quadraticCurveTo(22, headY - 34, 12, headY - 36);
+    ctx.quadraticCurveTo(12, headY - 24, 4, headY - 17);
+    ctx.fill(); ctx.stroke();
+  } else if (monster.acc === 'catears') {
+    ctx.fillStyle = col.dark;
+    ctx.beginPath();
+    ctx.moveTo(-16, headY - 12); ctx.lineTo(-18, headY - 33); ctx.lineTo(-3, headY - 18);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(16, headY - 12); ctx.lineTo(18, headY - 33); ctx.lineTo(3, headY - 18);
+    ctx.closePath(); ctx.fill();
+    // Interior rosado
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath();
+    ctx.moveTo(-14, headY - 14); ctx.lineTo(-15, headY - 27); ctx.lineTo(-6, headY - 18);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(14, headY - 14); ctx.lineTo(15, headY - 27); ctx.lineTo(6, headY - 18);
+    ctx.fill();
+  } else if (monster.acc === 'antennas') {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, headY - 18); ctx.lineTo(-12, headY - 35);
+    ctx.moveTo(6, headY - 18); ctx.lineTo(12, headY - 35);
+    ctx.stroke();
+    ctx.fillStyle = '#39ff14';
+    ctx.beginPath();
+    ctx.arc(-12, headY - 36, 4, 0, Math.PI * 2);
+    ctx.arc(12, headY - 36, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+/* Dibujo especial: ¡RAYO MCQUEEN #95! */
+function drawMcQueenCar(ctx, animTime) {
+  const rumble = Math.sin(animTime * 35) * 1.8;
+  ctx.translate(0, rumble);
+
+  // Llamas de escape atrás
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.moveTo(-48, -14);
+  ctx.lineTo(-75 - Math.random() * 18, -10);
+  ctx.lineTo(-48, -6);
+  ctx.fill();
+
+  // Chasis aerodinámico rojo brillante
+  ctx.fillStyle = '#ef4444';
+  ctx.strokeStyle = '#7f1d1d';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-48, -8);
+  ctx.lineTo(-45, -26);
+  ctx.lineTo(-18, -38);
+  ctx.lineTo(16, -38);
+  ctx.lineTo(48, -20);
+  ctx.lineTo(52, -8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Alerón trasero
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(-52, -35, 12, 6);
+  ctx.fillRect(-46, -29, 4, 8);
+
+  // Rayo amarillo lateral y número 95
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath();
+  ctx.moveTo(-24, -14);
+  ctx.lineTo(8, -24);
+  ctx.lineTo(2, -16);
+  ctx.lineTo(26, -18);
+  ctx.lineTo(-4, -9);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '900 13px sans-serif';
+  ctx.fillText('95', -12, -14);
+
+  // Parabrisas con ojos expresivos tipo Cars
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.moveTo(4, -35);
+  ctx.lineTo(16, -35);
+  ctx.lineTo(30, -22);
+  ctx.lineTo(6, -22);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.arc(14, -28, 3.2, 0, Math.PI * 2);
+  ctx.arc(22, -28, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ruedas de carreras
+  [-26, 26].forEach(wx => {
+    ctx.beginPath();
+    ctx.arc(wx, -8, 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(wx, -8, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+  });
+}
+
+/* ==========================================================================
+   4. NAVEGACIÓN Y TALLER DE FABRICACIÓN
+   ========================================================================== */
+function goToScreen(screenId) {
+  SoundFX.click();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+
+  if (screenId === 'builderScreen') {
+    renderBuilderOptions();
+    resizePreviewCanvas();
+  } else if (screenId === 'albumScreen') {
+    renderAlbum();
+  }
+}
+
+function randomizeName() {
+  SoundFX.assemble();
+  const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+  const num = Math.floor(10 + Math.random() * 89);
+  currentMonster.name = `${pick} #${num}`;
+  document.getElementById('monsterNameInput').value = currentMonster.name;
+}
+
+function selectBuilderTab(tab) {
+  SoundFX.click();
+  activeBuilderTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  renderBuilderOptions();
+}
+
+function renderBuilderOptions() {
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  let list = [];
+  let key = activeBuilderTab;
+
+  if (key === 'color') list = COLORS;
+  else if (key === 'head') list = HEADS;
+  else if (key === 'body') list = BODIES;
+  else if (key === 'legs') list = LEGS;
+  else if (key === 'acc') list = ACCESSORIES;
+  else if (key === 'power') list = POWERS;
+
+  list.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card' + (currentMonster[key] === item.id ? ' selected' : '');
+
+    if (key === 'color') {
+      btn.innerHTML = `<span class="color-dot" style="background:${item.main}"></span><span>${item.name}</span>`;
+    } else if (key === 'power') {
+      btn.innerHTML = `<span style="font-size:1.5rem;">${item.icon}</span><div><div>${item.name}</div><div style="font-size:0.72rem; color:var(--text-muted);">${item.desc}</div></div>`;
+    } else {
+      btn.innerHTML = `<span style="font-size:1.5rem;">${item.icon}</span><span>${item.name}</span>`;
+    }
+
+    btn.onclick = () => {
+      SoundFX.assemble();
+      currentMonster[key] = item.id;
+      renderBuilderOptions();
+    };
+    container.appendChild(btn);
+  });
+}
+
+// Vista previa animada del laboratorio en Misiones
+let previewAnimId = null;
+function resizePreviewCanvas() {
+  const c = document.getElementById('previewCanvas');
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width || 360;
+  c.height = rect.height || 215;
+}
+
+function startPreviewLoop() {
+  const c = document.getElementById('previewCanvas');
+  const menuC = document.getElementById('menuMascotCanvas');
+
+  function loop(ts) {
+    const t = ts * 0.001;
+
+    // Mascota en menú principal
+    if (menuC && document.getElementById('menuScreen').classList.contains('active')) {
+      const mctx = menuC.getContext('2d');
+      mctx.clearRect(0, 0, menuC.width, menuC.height);
+      drawMonster(mctx, currentMonster, menuC.width / 2, menuC.height - 8, 1.05, t);
+    }
+
+    // Taller de laboratorio en Misiones
+    if (c && document.getElementById('builderScreen').classList.contains('active')) {
+      const ctx = c.getContext('2d');
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Fondo selva misionera + laboratorio deep web
+      // Árboles selváticos silueta
+      ctx.fillStyle = '#091c14';
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(i * (w / 5), h * 0.65, 42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Tubo de ensayo gigante y rayos
+      ctx.fillStyle = 'rgba(0, 243, 255, 0.08)';
+      ctx.fillRect(w * 0.25, 12, w * 0.5, h * 0.62);
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w * 0.25, 12, w * 0.5, h * 0.62);
+
+      // Plataforma metálica sobre tierra colorada
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(w * 0.22, h * 0.72, w * 0.56, 12);
+      ctx.fillStyle = '#39ff14';
+      ctx.fillRect(w * 0.26, h * 0.74, w * 0.48, 4);
+
+      // Dibujar monstruo actual
+      drawMonster(ctx, currentMonster, w / 2, h * 0.72, 1.35, t);
+
+      // Etiqueta de poder elegido
+      const pObj = POWERS.find(p => p.id === currentMonster.power);
+      if (pObj) {
+        ctx.fillStyle = 'rgba(13, 22, 18, 0.8)';
+        ctx.beginPath();
+        ctx.roundRect(10, 10, 165, 28, 10);
+        ctx.fill();
+        ctx.fillStyle = '#ffe600';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`${pObj.icon} ${pObj.name}`, 18, 28);
+      }
+    }
+
+    previewAnimId = requestAnimationFrame(loop);
+  }
+  previewAnimId = requestAnimationFrame(loop);
+}
+
+/* ==========================================================================
+   5. ÁLBUM COLECCIONABLE (LOCALSTORAGE)
+   ========================================================================== */
+function saveMonsterToAlbum(monsterObj) {
+  const existingIdx = albumMonsters.findIndex(m => m.id === monsterObj.id);
+  if (existingIdx >= 0) {
+    albumMonsters[existingIdx] = { ...monsterObj };
+  } else {
+    albumMonsters.unshift({ ...monsterObj });
+  }
+  saveAlbum();
+}
+
+function renderAlbum() {
+  const list = document.getElementById('albumList');
+  list.innerHTML = '';
+
+  if (albumMonsters.length === 0) {
+    list.innerHTML = `
+      <div class="info-card" style="grid-column: 1 / -1; text-align:center;">
+        <p style="margin-bottom:12px;">Todavía no fabricaste ningún monstruo en el laboratorio.</p>
+        <button class="btn btn-primary" onclick="goToScreen('builderScreen')">🧪 ¡FABRICAR EL PRIMERO!</button>
+      </div>
+    `;
+    return;
+  }
+
+  albumMonsters.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'album-card';
+    const pObj = POWERS.find(p => p.id === m.power) || POWERS[0];
+    const lvlBadge = m.maxLevel >= 3 ? '🏆 3/3 Niveles' : `⭐ Nivel ${m.maxLevel || 0}/3`;
+
+    card.innerHTML = `
+      <canvas class="album-thumb" id="albumThumb_${idx}" width="160" height="110"></canvas>
+      <div class="album-name">${escapeHtml(m.name)}</div>
+      <div class="album-meta">${pObj.icon} ${pObj.name}<br>${lvlBadge}</div>
+      <button class="btn btn-primary" style="padding:8px 12px; font-size:0.8rem; width:100%;" onclick="playWithAlbumMonster(${idx})">🏃 CORRER</button>
+    `;
+    list.appendChild(card);
+
+    // Dibujar miniatura en el canvas recién creado
+    const thumbCanvas = document.getElementById(`albumThumb_${idx}`);
+    if (thumbCanvas) {
+      const tctx = thumbCanvas.getContext('2d');
+      drawMonster(tctx, m, 80, 92, 0.9, 0.4);
+    }
+  });
+}
+
+function playWithAlbumMonster(idx) {
+  currentMonster = { ...albumMonsters[idx] };
+  document.getElementById('monsterNameInput').value = currentMonster.name;
+  startRace(1);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+/* ==========================================================================
+   6. CONFIGURACIÓN (SONIDO Y DIFICULTAD)
+   ========================================================================== */
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  const btn = document.getElementById('soundToggleBtn');
+  if (SoundFX.enabled) {
+    SoundFX.click();
+    btn.textContent = '🔊 SONIDO: ACTIVADO';
+    btn.className = 'btn btn-primary';
+  } else {
+    btn.textContent = '🔇 SONIDO: DESACTIVADO';
+    btn.className = 'btn btn-accent';
+  }
+}
+
+function setDifficulty(diff) {
+  SoundFX.click();
+  difficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.diff === diff);
+  });
+}
+
+/* ==========================================================================
+   7. MOTOR DEL VIDEOJUEGO: CARRERA DE OBSTÁCULOS EN MISIONES (3 NIVELES)
+   ========================================================================== */
+const LEVEL_THEMES = [
+  {
+    num: 1,
+    name: 'NIVEL 1/3 • TIERRA COLORADA',
+    skyTop: '#0e3b2e',
+    skyBot: '#2d6a4f',
+    groundTop: '#c84b31',
+    groundBot: '#7c2815',
+    distance: 2600
+  },
+  {
+    num: 2,
+    name: 'NIVEL 2/3 • PUEBLO MISIONERO',
+    skyTop: '#1e3a5f',
+    skyBot: '#4ea8de',
+    groundTop: '#b84228',
+    groundBot: '#6b2110',
+    distance: 3400
+  },
+  {
+    num: 3,
+    name: 'NIVEL 3/3 • SELVA PROFUNDA',
+    skyTop: '#141e30',
+    skyBot: '#243b55',
+    groundTop: '#a83820',
+    groundBot: '#591a0c',
+    distance: 4300
+  }
+];
+
+let gameState = {
+  running: false,
+  level: 1,
+  lives: 3,
+  distance: 0,
+  speed: 310,
+  playerY: 0,
+  playerVy: 0,
+  jumpsLeft: 2,
+  invulnTimer: 0,
+  powerCharge: 100, // 0 a 100
+  powerActiveTimer: 0,
+  obstacles: [],
+  particles: [],
+  spawnTimer: 0,
+  lastTime: 0,
+  animId: null
+};
+
+function saveAndStartRace() {
+  const inputVal = document.getElementById('monsterNameInput').value.trim();
+  currentMonster.name = inputVal || 'Monstruo DeepWeb';
+  currentMonster.id = Date.now();
+  saveMonsterToAlbum(currentMonster);
+  startRace(1);
+}
+
+function startRace(levelNum) {
+  SoundFX.click();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('gameScreen').classList.add('active');
+  document.getElementById('gameModal').classList.remove('active');
+
+  const canvas = document.getElementById('gameCanvas');
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width || 400;
+  canvas.height = rect.height || 700;
+
+  const diffMult = difficulty === 'easy' ? 0.82 : (difficulty === 'hard' ? 1.24 : 1.0);
+  const baseSpeed = (290 + (levelNum - 1) * 55) * diffMult;
+
+  gameState = {
+    running: true,
+    level: levelNum,
+    lives: 3,
+    distance: 0,
+    speed: baseSpeed,
+    playerY: 0,
+    playerVy: 0,
+    jumpsLeft: 2,
+    invulnTimer: 0,
+    powerCharge: 100,
+    powerActiveTimer: 0,
+    obstacles: [],
+    particles: [],
+    spawnTimer: 1.1,
+    lastTime: performance.now(),
+    animId: null
+  };
+
+  // Configurar etiqueta del botón de poder
+  const pObj = POWERS.find(p => p.id === currentMonster.power) || POWERS[0];
+  document.getElementById('powerBtnLabel').textContent = `${pObj.icon} ${pObj.name.toUpperCase()}`;
+
+  updateHud();
+  if (gameState.animId) cancelAnimationFrame(gameState.animId);
+  gameState.animId = requestAnimationFrame(gameLoop);
+}
+
+function exitGameToMenu() {
+  gameState.running = false;
+  if (gameState.animId) cancelAnimationFrame(gameState.animId);
+  document.getElementById('gameModal').classList.remove('active');
+  goToScreen('menuScreen');
+}
+
+function triggerJump() {
+  if (!gameState.running) return;
+  if (gameState.jumpsLeft > 0) {
+    const isDouble = gameState.jumpsLeft === 1;
+    gameState.playerVy = isDouble ? -590 : -650;
+    gameState.jumpsLeft--;
+    SoundFX.jump(isDouble);
+    spawnParticles(95, getGroundY() - gameState.playerY, '#39ff14', 8);
+  }
+}
+
+function triggerPower() {
+  if (!gameState.running) return;
+  if (gameState.powerCharge < 100 || gameState.powerActiveTimer > 0) return;
+
+  gameState.powerCharge = 0;
+  gameState.powerActiveTimer = currentMonster.power === 'mcqueen' ? 3.4 : 2.6;
+  SoundFX.power(currentMonster.power);
+
+  const groundY = getGroundY();
+  const px = 95;
+  const py = groundY - gameState.playerY - 40;
+
+  if (currentMonster.power === 'fire') {
+    spawnParticles(px + 40, py, '#ff5500', 26);
+  } else if (currentMonster.power === 'wind') {
+    gameState.playerVy = -420;
+    spawnParticles(px, py, '#00f3ff', 26);
+  } else if (currentMonster.power === 'telekinesis') {
+    spawnParticles(px + 60, py, '#d946ef', 28);
+  } else if (currentMonster.power === 'mcqueen') {
+    spawnParticles(px, groundY - 15, '#ffe600', 30);
+  }
+}
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    gameState.particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.3) * 320,
+      vy: (Math.random() - 0.6) * 260,
+      life: 0.45 + Math.random() * 0.35,
+      size: 4 + Math.random() * 6,
+      color
+    });
+  }
+}
+
+function getGroundY() {
+  const canvas = document.getElementById('gameCanvas');
+  return canvas.height - 125;
+}
+
+/* Obstáculos específicos pedidos:
+   1. Camiones ('truck')
+   2. Señoras colgando ropa ('clothesline')
+   3. Tiendas ('shop')
+   4. Basura ('trash')
+*/
+function spawnObstacle() {
+  const canvas = document.getElementById('gameCanvas');
+  const types = ['truck', 'clothesline', 'shop', 'trash'];
+  const type = types[Math.floor(Math.random() * types.length)];
+
+  let w = 54, h = 54;
+  if (type === 'truck') { w = 96; h = 64; }
+  else if (type === 'clothesline') { w = 88; h = 76; }
+  else if (type === 'shop') { w = 84; h = 68; }
+  else if (type === 'trash') { w = 52; h = 44; }
+
+  gameState.obstacles.push({
+    type,
+    x: canvas.width + 40,
+    w,
+    h,
+    destroyed: false
+  });
+}
+
+function updateHud() {
+  const theme = LEVEL_THEMES[gameState.level - 1];
+  document.getElementById('levelDisplay').textContent = theme.name;
+  document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, gameState.lives)) + '🖤'.repeat(Math.max(0, 3 - gameState.lives));
+
+  const pct = Math.min(100, (gameState.distance / theme.distance) * 100);
+  document.getElementById('levelProgressFill').style.width = pct + '%';
+
+  const pBtn = document.getElementById('btnPower');
+  const pFill = document.getElementById('powerChargeFill');
+  const pSub = document.getElementById('powerBtnSub');
+
+  pFill.style.width = `${Math.floor(gameState.powerCharge)}%`;
+  if (gameState.powerActiveTimer > 0) {
+    pBtn.classList.remove('disabled');
+    pSub.textContent = '¡ACTIVO!';
+  } else if (gameState.powerCharge >= 100) {
+    pBtn.classList.remove('disabled');
+    pSub.textContent = '¡TOCAR PARA USAR!';
+  } else {
+    pBtn.classList.add('disabled');
+    pSub.textContent = `Recargando ${Math.floor(gameState.powerCharge)}%`;
+  }
+}
+
+function gameLoop(now) {
+  if (!gameState.running) return;
+
+  const dt = Math.min(0.05, (now - gameState.lastTime) / 1000);
+  gameState.lastTime = now;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const groundY = getGroundY();
+  const theme = LEVEL_THEMES[gameState.level - 1];
+
+  // Velocidad extra si Rayo McQueen está activo
+  const speedMult = (gameState.powerActiveTimer > 0 && currentMonster.power === 'mcqueen') ? 1.65 : 1.0;
+  const currentSpeed = gameState.speed * speedMult;
+
+  gameState.distance += currentSpeed * dt;
+
+  // Recarga de poder
+  if (gameState.powerActiveTimer > 0) {
+    gameState.powerActiveTimer -= dt;
+  } else if (gameState.powerCharge < 100) {
+    gameState.powerCharge = Math.min(100, gameState.powerCharge + 22 * dt);
+  }
+
+  if (gameState.invulnTimer > 0) gameState.invulnTimer -= dt;
+
+  // Física del jugador
+  const gravity = (gameState.powerActiveTimer > 0 && currentMonster.power === 'wind') ? 750 : 1650;
+  gameState.playerVy += gravity * dt;
+  gameState.playerY -= gameState.playerVy * dt;
+
+  if (gameState.playerY <= 0) {
+    gameState.playerY = 0;
+    gameState.playerVy = 0;
+    gameState.jumpsLeft = 2;
+  }
+
+  // Aparición de obstáculos
+  gameState.spawnTimer -= dt;
+  if (gameState.spawnTimer <= 0) {
+    spawnObstacle();
+    const diffGap = difficulty === 'easy' ? 1.55 : (difficulty === 'hard' ? 1.05 : 1.28);
+    gameState.spawnTimer = diffGap + Math.random() * 0.65;
+  }
+
+  // --- DIBUJO DEL ESCENARIO MISIONERO ---
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, theme.skyTop);
+  skyGrad.addColorStop(1, theme.skyBot);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, groundY);
+
+  // Montañas / vegetación de Misiones con parallax
+  const bgOffset = (gameState.distance * 0.25) % 240;
+  ctx.fillStyle = 'rgba(13, 38, 24, 0.65)';
+  for (let x = -240; x < canvas.width + 240; x += 120) {
+    ctx.beginPath();
+    ctx.arc(x - bgOffset, groundY - 10, 75, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // Palmeras y araucarias estilizadas
+  const treeOffset = (gameState.distance * 0.5) % 200;
+  for (let x = -200; x < canvas.width + 200; x += 200) {
+    const tx = x - treeOffset;
+    ctx.fillStyle = '#3e2723';
+    ctx.fillRect(tx - 5, groundY - 95, 10, 95);
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath();
+    ctx.arc(tx, groundY - 100, 32, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Suelo de tierra colorada misionera
+  ctx.fillStyle = theme.groundTop;
+  ctx.fillRect(0, groundY, canvas.width, 22);
+  ctx.fillStyle = theme.groundBot;
+  ctx.fillRect(0, groundY + 22, canvas.width, canvas.height - groundY - 22);
+
+  // Piedritas en la tierra colorada
+  const groundScroll = gameState.distance % 80;
+  ctx.fillStyle = '#e07a5f';
+  for (let x = -80; x < canvas.width + 80; x += 80) {
+    ctx.fillRect(x - groundScroll, groundY + 8, 18, 5);
+  }
+
+  // --- ACTUALIZAR Y DIBUJAR OBSTÁCULOS ---
+  const playerBox = {
+    x: 68,
+    y: groundY - gameState.playerY - 76,
+    w: 52,
+    h: 74
+  };
+
+  for (let i = gameState.obstacles.length - 1; i >= 0; i--) {
+    const ob = gameState.obstacles[i];
+    ob.x -= currentSpeed * dt;
+
+    // Poder activo destruye obstáculos cercanos automáticamente
+    if (!ob.destroyed && gameState.powerActiveTimer > 0 && ob.x < 290 && ob.x + ob.w > 40) {
+      ob.destroyed = true;
+      SoundFX.assemble();
+      const pCol = currentMonster.power === 'fire' ? '#ff6b00' :
+                   currentMonster.power === 'wind' ? '#00f3ff' :
+                   currentMonster.power === 'telekinesis' ? '#e879f9' : '#facc15';
+      spawnParticles(ob.x + ob.w / 2, groundY - ob.h / 2, pCol, 18);
+    }
+
+    if (!ob.destroyed) {
+      drawObstacle(ctx, ob, groundY, now * 0.001);
+
+      // Colisión AABB tolerante
+      const obBox = {
+        x: ob.x + 8,
+        y: groundY - ob.h + 8,
+        w: ob.w - 16,
+        h: ob.h - 10
+      };
+
+      if (
+        gameState.invulnTimer <= 0 &&
+        gameState.powerActiveTimer <= 0 &&
+        rectsOverlap(playerBox, obBox)
+      ) {
+        gameState.lives--;
+        gameState.invulnTimer = 1.35;
+        ob.destroyed = true;
+        SoundFX.hit();
+        spawnParticles(playerBox.x + 25, playerBox.y + 35, '#ef4444', 20);
+
+        if (gameState.lives <= 0) {
+          endLevel(false);
+          return;
+        }
+      }
+    }
+
+    if (ob.x + ob.w < -60) {
+      gameState.obstacles.splice(i, 1);
+    }
+  }
+
+  // --- DIBUJAR MONSTRUO / RAYO MCQUEEN ---
+  const blink = gameState.invulnTimer > 0 && Math.floor(gameState.invulnTimer * 14) % 2 === 0;
+  if (!blink) {
+    const isMcQueen = gameState.powerActiveTimer > 0 && currentMonster.power === 'mcqueen';
+    drawMonster(ctx, currentMonster, 95, groundY - gameState.playerY, 0.95, now * 0.001, {
+      activePower: gameState.powerActiveTimer > 0 ? currentMonster.power : null,
+      isMcQueen
+    });
+
+    // Efecto visual frontal del poder activo
+    if (gameState.powerActiveTimer > 0) {
+      drawPowerBeam(ctx, 130, groundY - gameState.playerY - 45, currentMonster.power, now * 0.001);
+    }
+  }
+
+  // --- PARTÍCULAS ---
+  for (let i = gameState.particles.length - 1; i >= 0; i--) {
+    const p = gameState.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (p.life <= 0) gameState.particles.splice(i, 1);
+  }
+
+  updateHud();
+
+  // Verificar meta del nivel
+  if (gameState.distance >= theme.distance) {
+    endLevel(true);
+    return;
+  }
+
+  gameState.animId = requestAnimationFrame(gameLoop);
+}
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/* Dibujo detallado de los 4 obstáculos pedidos */
+function drawObstacle(ctx, ob, groundY, t) {
+  ctx.save();
+  const x = ob.x;
+  const y = groundY;
+
+  if (ob.type === 'truck') {
+    // 1. CAMIÓN
+    // Caja trasera
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(x, y - 62, 62, 46);
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 4, y - 58, 54, 38);
+    // Cabina
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.roundRect(x + 62, y - 48, 32, 32, 6);
+    ctx.fill();
+    // Ventana
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x + 68, y - 43, 18, 14);
+    // Ruedas
+    [x + 18, x + 48, x + 78].forEach(wx => {
+      ctx.beginPath();
+      ctx.arc(wx, y - 10, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(wx, y - 10, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fill();
+    });
+  } else if (ob.type === 'clothesline') {
+    // 2. SEÑORA COLGANDO ROPA
+    // Postes y soga
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 74);
+    ctx.moveTo(x + 82, y); ctx.lineTo(x + 82, y - 74);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y - 68);
+    ctx.quadraticCurveTo(x + 44, y - 60, x + 82, y - 68);
+    ctx.stroke();
+
+    // Ropa tendida flameando
+    const sway = Math.sin(t * 7) * 3;
+    ctx.fillStyle = '#ec4899';
+    ctx.fillRect(x + 16 + sway, y - 65, 16, 22);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(x + 38 + sway, y - 63, 18, 25);
+
+    // Señora con canasta
+    ctx.fillStyle = '#a855f7';
+    ctx.beginPath();
+    ctx.roundRect(x + 56, y - 42, 20, 32, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath();
+    ctx.arc(x + 66, y - 49, 8, 0, Math.PI * 2);
+    ctx.fill();
+    // Rodete de pelo
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.arc(x + 71, y - 55, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (ob.type === 'shop') {
+    // 3. TIENDA / PUESTO CALLEJERO
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(x + 6, y - 44, 72, 44);
+    // Mostrador con productos
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(x + 12, y - 34, 60, 14);
+    // Toldo rayado rojo y blanco
+    for (let s = 0; s < 6; s++) {
+      ctx.fillStyle = s % 2 === 0 ? '#ef4444' : '#ffffff';
+      ctx.fillRect(x + 2 + s * 13.3, y - 64, 13.3, 18);
+    }
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('TIENDA', x + 23, y - 10);
+  } else {
+    // 4. BASURA (Tacho y bolsas)
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.roundRect(x + 6, y - 40, 26, 40, 4);
+    ctx.fill();
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(x + 4, y - 44, 30, 6);
+    // Bolsa negra de basura al lado
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(x + 38, y - 13, 13, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawPowerBeam(ctx, x, y, powerType, t) {
+  ctx.save();
+  if (powerType === 'fire') {
+    const grad = ctx.createLinearGradient(x, y, x + 150, y);
+    grad.addColorStop(0, '#fef08a');
+    grad.addColorStop(0.5, '#f97316');
+    grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 10);
+    ctx.lineTo(x + 150, y - 35 + Math.sin(t * 30) * 10);
+    ctx.lineTo(x + 150, y + 35 + Math.cos(t * 30) * 10);
+    ctx.lineTo(x, y + 10);
+    ctx.fill();
+  } else if (powerType === 'wind') {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(x + 65 + i * 25, y, 24 - i * 4, 0, Math.PI * 1.5);
+      ctx.stroke();
+    }
+  } else if (powerType === 'telekinesis') {
+    ctx.strokeStyle = '#e879f9';
+    ctx.lineWidth = 3;
+    for (let r = 1; r <= 3; r++) {
+      ctx.beginPath();
+      ctx.arc(x + 70, y, r * 18 + Math.sin(t * 18) * 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function endLevel(victory) {
+  gameState.running = false;
+  const modal = document.getElementById('gameModal');
+  const title = document.getElementById('modalTitle');
+  const text = document.getElementById('modalText');
+  const actions = document.getElementById('modalActions');
+  actions.innerHTML = '';
+
+  if (victory) {
+    SoundFX.win();
+    // Actualizar récord del monstruo en el álbum
+    if (gameState.level > (currentMonster.maxLevel || 0)) {
+      currentMonster.maxLevel = gameState.level;
+      saveMonsterToAlbum(currentMonster);
+    }
+
+    if (gameState.level < 3) {
+      title.textContent = `🎉 ¡NIVEL ${gameState.level} SUPERADO!`;
+      title.style.color = 'var(--neon-green)';
+      text.textContent = `¡${currentMonster.name} esquivó todos los obstáculos! Preparate para el Nivel ${gameState.level + 1}.`;
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn btn-primary';
+      nextBtn.textContent = `➡️ IR AL NIVEL ${gameState.level + 1}`;
+      nextBtn.onclick = () => startRace(gameState.level + 1);
+      actions.appendChild(nextBtn);
+    } else {
+      title.textContent = '🏆 ¡CAMPEÓN DE MISIONES!';
+      title.style.color = 'var(--neon-yellow)';
+      text.textContent = `¡Felicitaciones! ${currentMonster.name} completó los 3 niveles de la selva misionera y ya brilla en tu Álbum.`;
+
+      const albumBtn = document.createElement('button');
+      albumBtn.className = 'btn btn-warning';
+      albumBtn.textContent = '📖 VER EN EL ÁLBUM';
+      albumBtn.onclick = () => {
+        modal.classList.remove('active');
+        goToScreen('albumScreen');
+      };
+      actions.appendChild(albumBtn);
+    }
+  } else {
+    SoundFX.lose();
+    title.textContent = '💥 ¡CHOCASTE!';
+    title.style.color = 'var(--neon-pink)';
+    text.textContent = `¡No te rindas! Usá el doble salto y tu poder especial para pasar el Nivel ${gameState.level}.`;
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn btn-primary';
+    retryBtn.textContent = '🔄 REINTENTAR NIVEL';
+    retryBtn.onclick = () => startRace(gameState.level);
+    actions.appendChild(retryBtn);
+  }
+
+  const menuBtn = document.createElement('button');
+  menuBtn.className = 'btn btn-secondary';
+  menuBtn.textContent = '🏠 VOLVER AL MENÚ';
+  menuBtn.onclick = () => exitGameToMenu();
+  actions.appendChild(menuBtn);
+
+  modal.classList.add('active');
+}
+
+/* ==========================================================================
+   8. EVENTOS TÁCTILES, TECLADO E INICIALIZACIÓN
+   ========================================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  loadAlbum();
+  renderBuilderOptions();
+  startPreviewLoop();
+
+  // Controles táctiles y clic en carrera
+  const btnJump = document.getElementById('btnJump');
+  const btnPower = document.getElementById('btnPower');
+
+  btnJump.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    triggerJump();
+  });
+
+  btnPower.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    triggerPower();
+  });
+
+  // Controles de teclado en PC
+  window.addEventListener('keydown', (e) => {
+    if (!gameState.running) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      triggerJump();
+    } else if (e.code === 'KeyX' || e.code === 'Enter' || e.code === 'ArrowRight') {
+      e.preventDefault();
+      triggerPower();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    resizePreviewCanvas();
+    if (gameState.running) {
+      const canvas = document.getElementById('gameCanvas');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+  });
+});
+</script>
+</body>
+</html>
