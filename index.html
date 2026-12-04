@@ -5,10 +5,45 @@
 <style>
 body{font-family:"Trebuchet MS",system-ui,sans-serif;background:#f4f0fa;color:#5a2580;margin:0;padding:24px;text-align:center}
 a{display:block;max-width:420px;margin:12px auto;padding:18px;border-radius:16px;background:#5a2580;color:#fff;font-size:20px;font-weight:bold;text-decoration:none}
+details{max-width:520px;margin:24px auto 0;text-align:left}
+summary{list-style:none;cursor:pointer;text-align:center;padding:18px;border-radius:16px;background:#ffd23f;color:#3d1859;font-size:20px;font-weight:bold}
+summary::-webkit-details-marker{display:none}
+details section{background:#fff;border-radius:16px;padding:6px 18px;margin-top:12px;color:#2b2035;font-size:17px;line-height:1.5}
+details h2{color:#5a2580;font-size:19px}
 </style></head><body>
 <h1>Club de Tecnología EP 24</h1>
 <p>Elegí un juego</p>
 <main id="lista"></main>
+
+<details>
+<summary>🤖 Lo que aprendimos sobre IA</summary>
+<section>
+<h2>¿Qué es la IA?</h2>
+<p>La inteligencia artificial es un programa que aprendió de muchísimos ejemplos. Puede escribir, dibujar con código y hasta armar un juego. Parece que charla como una persona, pero <b>no es una persona</b>.</p>
+
+<h2>¿Con qué trabajamos?</h2>
+<p>Usamos <b>Claude</b>, una IA creada por la empresa Anthropic. Es para mayores de 18 años, así que <b>nosotros decidimos las ideas y el profe las escribió</b>.</p>
+
+<h2>🥪 ¿Qué es un prompt?</h2>
+<p>Es el pedido que le hacés a la IA. Imaginá que pedís un sándwich:</p>
+<p>❌ «Haceme algo rico». Te pueden traer cualquier cosa.</p>
+<p>✅ «Un sándwich de jamón y queso, en pan negro, sin tomate y cortado al medio». ¡Ahora sí!</p>
+<p>Con la IA pasa igual: <b>cuanto más claro es el pedido, mejor es el resultado</b>. Por eso elegimos personajes, colores, cómo se gana y quiénes van en los créditos.</p>
+
+<h2>⚠️ Precauciones</h2>
+<ul>
+<li>🔒 No le contamos datos privados: dirección, teléfono, contraseñas ni fotos.</li>
+<li>🔍 La IA se puede equivocar. Hay que probar y revisar.</li>
+<li>👩‍🏫 La usamos acompañados por un adulto.</li>
+<li>🎬 Los personajes de películas tienen dueño. Es mejor inventar los propios.</li>
+<li>🧠 La IA ayuda, pero las ideas y las decisiones son nuestras.</li>
+</ul>
+
+<h2>⭐ Nuestra conclusión</h2>
+<p>No solo podemos jugar videojuegos: <b>¡también podemos crearlos!</b></p>
+<p><i>Club de Tecnología · Escuela Primaria N° 24 de Chasicó</i></p>
+</section>
+</details>
 <script>
 // Agregar una línea por juego: ["nombre-de-la-carpeta", "Nombre que se ve"]
 const JUEGOS = [
