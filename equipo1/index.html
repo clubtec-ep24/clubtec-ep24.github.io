@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Fabricando monstruos de la deep web - EP N°24 Chasicó</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1612">
+<link rel="apple-touch-icon" href="icono-192.png">
 <style>
   :root {
     --bg-dark: #0d1612;
@@ -640,6 +643,8 @@
       <button class="btn btn-secondary" onclick="goToScreen('howScreen')">❓ CÓMO SE JUEGA</button>
       <button class="btn btn-secondary" style="background: linear-gradient(135deg, #a855f7, #6b21a8); color:#fff; box-shadow: 0 5px 0 #4c1d95;" onclick="goToScreen('configScreen')">⚙️ CONFIGURACIÓN</button>
       <button class="btn btn-accent" onclick="goToScreen('creditsScreen')">🏆 CRÉDITOS</button>
+      <button class="btn btn-secondary" id="instalar">📲 INSTALAR EN EL CELULAR</button>
+      <p id="ayudaInstalar" aria-live="polite" style="text-align:center;font-size:0.9rem"></p>
     </div>
   </section>
 
@@ -664,7 +669,7 @@
       <button class="tab-btn" data-tab="head" onclick="selectBuilderTab('head')">👽 CABEZA</button>
       <button class="tab-btn" data-tab="body" onclick="selectBuilderTab('body')">🦠 CUERPO</button>
       <button class="tab-btn" data-tab="legs" onclick="selectBuilderTab('legs')">🦵 PATAS</button>
-      <button class="tab-btn" data-tab="acc" onclick="selectBuilderTab('acc')"> horns/ACC</button>
+      <button class="tab-btn" data-tab="acc" onclick="selectBuilderTab('acc')">🎀 ACCESORIOS</button>
       <button class="tab-btn" data-tab="power" onclick="selectBuilderTab('power')">⚡ PODER</button>
     </div>
 
@@ -751,7 +756,7 @@
 
     <div class="info-card">
       <h3>3. ⚡ Controles Táctiles y Teclado</h3>
-      <p>Tocá <strong>SALTAR</strong> (o barra Espaciadora / Flecha Arriba) para saltar y hacer doble salto. Tocá <strong>USAR PODER</strong> (o tecla X / Enter) para escupir fuego, controlar el viento, usar telequinesis o ¡convertirte en el <strong>Rayo McQueen</strong>!</p>
+      <p>Tocá <strong>SALTAR</strong> (o barra Espaciadora / Flecha Arriba) para saltar y hacer doble salto. Tocá <strong>USAR PODER</strong> (o tecla X / Enter) para escupir fuego, controlar el viento, usar telequinesis o ¡convertirte en el <strong>Cohete Veloz</strong>!</p>
     </div>
   </section>
 
@@ -883,8 +888,8 @@ const SoundFX = {
     } else if (type === 'telekinesis') {
       this.playTone(620, 'sine', 0.45, 0.18, 980);
       setTimeout(() => this.playTone(880, 'triangle', 0.35, 0.15, 440), 100);
-    } else if (type === 'mcqueen') {
-      // Sonido motor de carrera ¡Kachow!
+    } else if (type === 'cohete') {
+      // Sonido de despegue
       this.playTone(110, 'sawtooth', 0.55, 0.24, 420);
       setTimeout(() => this.playTone(520, 'square', 0.22, 0.18, 880), 220);
     }
@@ -947,7 +952,7 @@ const POWERS = [
   { id: 'fire', name: 'Escupir Fuego', icon: '🔥', desc: 'Quema obstáculos' },
   { id: 'wind', name: 'Controlar el Viento', icon: '🌪️', desc: 'Vuela y barre todo' },
   { id: 'telekinesis', name: 'Telequinesis', icon: '🔮', desc: 'Destruye con la mente' },
-  { id: 'mcqueen', name: 'Rayo McQueen', icon: '🏎️', desc: '¡Kachow! Arrasa veloz' }
+  { id: 'cohete', name: 'Cohete Veloz', icon: '🚀', desc: '¡Fiuuu! Arrasa veloz' }
 ];
 
 const RANDOM_NAMES = [
@@ -1000,9 +1005,9 @@ function drawMonster(ctx, monster, x, y, scale = 1, animTime = 0, options = {}) 
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  // MODO TRANSFORMACIÓN: ¡RAYO MCQUEEN!
-  if (options.isMcQueen) {
-    drawMcQueenCar(ctx, animTime);
+  // MODO TRANSFORMACIÓN: COHETE
+  if (options.isCohete) {
+    drawCoheteVeloz(ctx, animTime);
     ctx.restore();
     return;
   }
@@ -1267,81 +1272,17 @@ function drawMonster(ctx, monster, x, y, scale = 1, animTime = 0, options = {}) 
   ctx.restore();
 }
 
-/* Dibujo especial: ¡RAYO MCQUEEN #95! */
-function drawMcQueenCar(ctx, animTime) {
-  const rumble = Math.sin(animTime * 35) * 1.8;
-  ctx.translate(0, rumble);
-
-  // Llamas de escape atrás
-  ctx.fillStyle = '#f97316';
-  ctx.beginPath();
-  ctx.moveTo(-48, -14);
-  ctx.lineTo(-75 - Math.random() * 18, -10);
-  ctx.lineTo(-48, -6);
-  ctx.fill();
-
-  // Chasis aerodinámico rojo brillante
-  ctx.fillStyle = '#ef4444';
-  ctx.strokeStyle = '#7f1d1d';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(-48, -8);
-  ctx.lineTo(-45, -26);
-  ctx.lineTo(-18, -38);
-  ctx.lineTo(16, -38);
-  ctx.lineTo(48, -20);
-  ctx.lineTo(52, -8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Alerón trasero
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(-52, -35, 12, 6);
-  ctx.fillRect(-46, -29, 4, 8);
-
-  // Rayo amarillo lateral y número 95
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath();
-  ctx.moveTo(-24, -14);
-  ctx.lineTo(8, -24);
-  ctx.lineTo(2, -16);
-  ctx.lineTo(26, -18);
-  ctx.lineTo(-4, -9);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 13px sans-serif';
-  ctx.fillText('95', -12, -14);
-
-  // Parabrisas con ojos expresivos tipo Cars
-  ctx.fillStyle = '#e0f2fe';
-  ctx.beginPath();
-  ctx.moveTo(4, -35);
-  ctx.lineTo(16, -35);
-  ctx.lineTo(30, -22);
-  ctx.lineTo(6, -22);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#0284c7';
-  ctx.beginPath();
-  ctx.arc(14, -28, 3.2, 0, Math.PI * 2);
-  ctx.arc(22, -28, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Ruedas de carreras
-  [-26, 26].forEach(wx => {
-    ctx.beginPath();
-    ctx.arc(wx, -8, 11, 0, Math.PI * 2);
-    ctx.fillStyle = '#1e293b';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(wx, -8, 5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ef4444';
-    ctx.fill();
-  });
+/* Dibujo especial: Cohete Veloz (diseño propio del Club) */
+function drawCoheteVeloz(ctx, animTime) {
+  ctx.translate(0, Math.sin(animTime * 18) * 3);
+  const forma = (color, pts) => { ctx.fillStyle = color; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
+  forma('#fb923c', [[-34, -36], [-64 - Math.random() * 14, -28], [-34, -20]]);
+  forma('#7c3aed', [[-26, -42], [-42, -56], [-6, -44]]);
+  forma('#7c3aed', [[-26, -14], [-42, 0], [-6, -12]]);
+  forma('#e2e8f0', [[-34, -44], [22, -44], [22, -12], [-34, -12]]);
+  forma('#22c55e', [[22, -44], [52, -28], [22, -12]]);
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.arc(2, -28, 9, 0, Math.PI * 2); ctx.fill();
 }
 
 /* ==========================================================================
@@ -1697,7 +1638,7 @@ function triggerPower() {
   if (gameState.powerCharge < 100 || gameState.powerActiveTimer > 0) return;
 
   gameState.powerCharge = 0;
-  gameState.powerActiveTimer = currentMonster.power === 'mcqueen' ? 3.4 : 2.6;
+  gameState.powerActiveTimer = currentMonster.power === 'cohete' ? 3.4 : 2.6;
   SoundFX.power(currentMonster.power);
 
   const groundY = getGroundY();
@@ -1711,7 +1652,7 @@ function triggerPower() {
     spawnParticles(px, py, '#00f3ff', 26);
   } else if (currentMonster.power === 'telekinesis') {
     spawnParticles(px + 60, py, '#d946ef', 28);
-  } else if (currentMonster.power === 'mcqueen') {
+  } else if (currentMonster.power === 'cohete') {
     spawnParticles(px, groundY - 15, '#ffe600', 30);
   }
 }
@@ -1797,8 +1738,8 @@ function gameLoop(now) {
   const groundY = getGroundY();
   const theme = LEVEL_THEMES[gameState.level - 1];
 
-  // Velocidad extra si Rayo McQueen está activo
-  const speedMult = (gameState.powerActiveTimer > 0 && currentMonster.power === 'mcqueen') ? 1.65 : 1.0;
+  // Velocidad extra si el cohete está activo
+  const speedMult = (gameState.powerActiveTimer > 0 && currentMonster.power === 'cohete') ? 1.65 : 1.0;
   const currentSpeed = gameState.speed * speedMult;
 
   gameState.distance += currentSpeed * dt;
@@ -1928,13 +1869,13 @@ function gameLoop(now) {
     }
   }
 
-  // --- DIBUJAR MONSTRUO / RAYO MCQUEEN ---
+  // --- DIBUJAR MONSTRUO / COHETE ---
   const blink = gameState.invulnTimer > 0 && Math.floor(gameState.invulnTimer * 14) % 2 === 0;
   if (!blink) {
-    const isMcQueen = gameState.powerActiveTimer > 0 && currentMonster.power === 'mcqueen';
+    const isCohete = gameState.powerActiveTimer > 0 && currentMonster.power === 'cohete';
     drawMonster(ctx, currentMonster, 95, groundY - gameState.playerY, 0.95, now * 0.001, {
       activePower: gameState.powerActiveTimer > 0 ? currentMonster.power : null,
-      isMcQueen
+      isCohete
     });
 
     // Efecto visual frontal del poder activo
@@ -2217,6 +2158,22 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+</script>
+<script>
+(function(){
+  const b=document.getElementById("instalar"), t=document.getElementById("ayudaInstalar");
+  let aviso=null;
+  if(matchMedia("(display-mode: standalone)").matches || navigator.standalone) b.hidden=true;
+  if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); aviso=e; });
+  addEventListener("appinstalled",()=>{ b.hidden=true; t.textContent=""; });
+  b.onclick=async()=>{
+    if(aviso){ aviso.prompt(); await aviso.userChoice; aviso=null; return; }
+    t.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? "En Safari: tocá Compartir y después «Agregar a inicio»."
+      : "Abrí el menú del navegador (⋮) y tocá «Instalar app» o «Agregar a pantalla principal».";
+  };
+})();
 </script>
 </body>
 </html>
